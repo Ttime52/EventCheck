@@ -38,7 +38,7 @@ The Event Discovery badge always appended `places` to the remaining count. Its C
 | `npm.cmd run test --workspace client -- src/obs03-validation.test.tsx` | 4 passed, 0 failed; exit code 0. | [obs03-regression.txt](obs03-regression.txt) |
 | `npm.cmd run typecheck` | Server and client TypeScript checks passed; exit code 0. | [final-typecheck.txt](final-typecheck.txt) |
 | `npm.cmd run build` | Server and client production builds passed; exit code 0. | [final-build.txt](final-build.txt) |
-| `git diff --check` | Passed; exit code 0. | [diff-check.txt](diff-check.txt) |
+| `git diff --check` | Passed; exit code 0. | [diff-check-exit.txt](diff-check-exit.txt) |
 
 The full run skipped 41 server integration tests because this environment had no integration database configured. A separate name-filtered attempt, `npm.cmd run test --workspace client -- src/App.test.tsx -t F-03`, is preserved in [f03-regression.txt](f03-regression.txt); those legacy tests rely on a fetch mock initialized by an earlier test in the same file, so filtering them out caused setup errors before their assertions. Their unfiltered executions are included in `regression.txt` and passed. The unrelated F-02 failure remains for separate investigation.
 
@@ -60,7 +60,6 @@ Real headless Chromium screenshots were captured from the local Vite app with sy
 ## Review and release status
 
 - Fix commit: [`e734e950cc39fbd1f30d914a5e1ed569e1b9bc4a`](https://github.com/Ttime52/EventCheck/commit/e734e950cc39fbd1f30d914a5e1ed569e1b9bc4a).
-- Draft pull request targeting `sprint-1-staging`: [#69](https://github.com/Ttime52/EventCheck/pull/69).
-- CI status: workflow run [46110248329](https://github.com/Ttime52/EventCheck/actions/runs/46110248329) **passed** for PR head `01cdda794fc3b17c4274586e44dd77848faea56c`. Backend unit and PostgreSQL integration tests, frontend tests (28/28), typecheck, build, Playwright E2E (16/16), and Docker image build all passed. See [ci-status-success.txt](ci-status-success.txt); the evidence update now triggers a docs-only rerun, so use [PR #69](https://github.com/Ttime52/EventCheck/pull/69) for the latest check.
-- Deployment: **Pending**.
-- Independent UAT retest: **Pending**; Sec01-Team047 must retest the corrected release after deployment. No PASS is claimed.
+- Pull request targeting `sprint-1-staging`: [#69](https://github.com/Ttime52/EventCheck/pull/69), merged; the merge commit is `7fb3620f2288b4062ccffa88c262bee42207dab5`.
+- CI: workflow run [46110592948](https://github.com/Ttime52/EventCheck/actions/runs/46110592948) is recorded as successful in the defect triage record. The earlier run [46110248329](https://github.com/Ttime52/EventCheck/actions/runs/46110248329) and its capture remain historical evidence for its then-current PR head. Live GitHub checks were not refreshed during the final documentation update.
+- Deployment and independent retest: the completed Sec01-Team047 report records OBS-04/UAT-01 **PASS** on reported revision `eventcheck-00013-kmb` / release commit `12f30b7`; see [Lab 6 retest results](../../independent-uat-retest.md) and [release traceability](../../release-traceability.md). Product Team-supplied DEP-01/02 add partial 00014 metadata, including a matching platform image digest, but do not extend the exact accepted revision. The retest observed `1 PLACE`, `5 PLACES`, and the full/zero state with a disabled Register control. It did not attempt an additional API registration after full; no independent API rejection is claimed.

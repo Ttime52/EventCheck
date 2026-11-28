@@ -1,5 +1,7 @@
 # EventCheck Sprint 1 — Independent UAT Retest Handoff
 
+> **Status update (28 Nov 2026):** Sec01-Team047 completed retest run `T47-20261128-01` and recorded **Accepted** at 20:16 ICT for commit `12f30b725ce290839a4321b67a04a56a89111f71` / revision `eventcheck-00013-kmb`. Product Team-supplied DEP-01/02 captures now document revision 00014's creation timestamp, matching platform image digest and latest-ready/100% traffic observation. The UAT-07 Registration at 18:23 predates 00014 creation at 18:32:38.840796 ICT, and its persistence was subsequently observed by the tester. Exact traffic-switch time and full configuration comparison remain open. The [canonical completed retest record](../../../labs/lab-06/independent-uat-retest.md) and [proposed report reconciliation](../../../labs/lab-06/independent-uat-reconciliation-amendment.md) preserve these qualifications. The detailed execution instructions below are historical pre-run material, not current pending steps. Jakkaphat's additional sign-off remains pending; acceptance is still recorded only for 00013 unless Sec01-Team047 explicitly extends it.
+
 ## 1. Project and retest overview
 
 | Field | Value |
@@ -14,7 +16,7 @@
 | Scope | Sprint 1 F-01 through F-04 behavior relevant to the cases below. |
 | Exclusions | Sprint 2 cancellation, check-in, capacity editing, deadlines, waitlists, and changes to production data. |
 
-PRs [#68](https://github.com/Ttime52/EventCheck/pull/68), [#69](https://github.com/Ttime52/EventCheck/pull/69), and [#70](https://github.com/Ttime52/EventCheck/pull/70) are merged. Issues [#65](https://github.com/Ttime52/EventCheck/issues/65), [#66](https://github.com/Ttime52/EventCheck/issues/66), and [#67](https://github.com/Ttime52/EventCheck/issues/67) are closed in GitHub. [PR #70 CI](https://github.com/Ttime52/EventCheck/actions/runs/46123256028) passed at `58634dc573decc9027661c38a986cb4683a8ca9d`. These repository results do not establish which code is deployed or whether the OBS-07 database correction was applied. Obtain the deployment and database-change evidence before retesting. The checked-in [execution results](../uat-execution-results.md) still mark UAT-05 and UAT-07 `NOT RUN`; the external execution report is unavailable, so their actual status must be confirmed with Sec01-Team047.
+Local Git history records merge commits for PRs #68–#70 and #79; current GitHub issue/PR/review/CI state is **UNVERIFIED** because live GitHub access was unavailable in this pass. The archived report and supplied Product Team screenshots provide deployment evidence; they do not independently verify current GitHub state, complete GCP configuration, or the database maintenance command. The completed results are linked above; historical `NOT RUN` rows in the original execution template remain unchanged because the original run's per-case report is missing.
 
 ## 2. Required test accounts
 
@@ -67,11 +69,11 @@ The environment owner supplies credentials privately. Never place passwords, coo
 
 ## 6. Pending original UAT cases
 
-The checked-in execution template lists both cases as `NOT RUN`, not confirmed `BLOCKED`. Ask Sec01-Team047 for its latest execution report; include these rows in the results until their actual outcome is known.
+Historical note: before the completed retest, the execution template listed these cases as `NOT RUN`. The completed report now records UAT-05 and UAT-07 as PASS. UAT-07's chronology is partially clarified by DEP-01/02, but exact traffic-switch time, full configuration comparison, operator no-reset confirmation, and acceptance coverage for 00014 remain unresolved. See the canonical record above; do not treat the historic template values as current results.
 
 **UAT-05 — Non-owning Organizer restriction:** Once Organizer A and B are verified as distinct, follow [the original UAT-05 steps](../uat-test-cases.md#uat-05--deny-a-non-owning-organizer-access-to-registrations). Organizer A publishes a unique future Event and Participant A registers. Record Event and Registration IDs. Organizer B must not see that Event in **My Events** and a same-origin request to `/api/v1/organizer/events/<EVENT_ID>/registrations` must return privacy-preserving `404` without protected data. Organizer A then confirms its one Registration remains unchanged. If Organizer B or the mapping is unavailable, record `BLOCKED`.
 
-**UAT-07 — Registration persistence after restart:** Follow [the original UAT-07 steps](../uat-test-cases.md) once the environment owner provides a safe application-only restart procedure. Record a Registration ID, Event ID, `ACTIVE` status, and timestamp before logout and restart. Coordinate the restart with the Product Team; record old and new Cloud Run revisions and confirmation that the UAT database was not reset. Log back in and verify the same ID, status, timestamp, and Event after restart, then confirm the Organizer list. If a safe restart is unavailable, record `BLOCKED`. The external tester must not run deployment or database commands.
+**UAT-07 historical procedure:** UAT-07 has been executed and is recorded as PASS with qualifications in the completed report. The procedure below is retained for historical context only; do not repeat it as an outstanding test. New Product Team evidence establishes that Registration `55a08be7…` was created before revision 00014 was created; the tester later reported the same record after the revision change. It does not establish the exact traffic-switch time or provide operator confirmation that no database reset occurred. See the [reconciliation amendment](../../../labs/lab-06/independent-uat-reconciliation-amendment.md).
 
 ## 7. Evidence and result recording
 
@@ -85,4 +87,4 @@ Use [uat-retest-results.md](uat-retest-results.md) for each execution. Record Fi
 4. Log out between roles or use isolated browser profiles. Avoid concurrent testers using the same accounts or fixture titles.
 5. Leave persistent records tagged with `<RUN_ID>` and report their IDs to the UAT environment owner for the approved non-production cleanup process. External testers must not edit a production database or run destructive scripts.
 
-Known limits: The original independent execution report and screenshots are not checked in; deployed revision and account mappings need owner confirmation. A merged PR, green CI, and a closed GitHub issue do not establish a deployed fix or independent UAT acceptance.
+Known limits: The original independent execution report (`EventCheck_UAT1_Note.md`) remains unavailable, so its per-case outcomes cannot be reconstructed from the aggregate count. DEP-01/02 are Product Team-supplied screenshots, not a live GCP query. Exact historical traffic-switch time, complete configuration differences, why the login banner changed from v3 to v2, operator confirmation about reset, and any post-deployment smoke-test record remain unverified. The existing acceptance names 00013; 00014 is not included unless Sec01-Team047 confirms an extension. A PR merge or CI result alone does not establish deployment or independent acceptance.
