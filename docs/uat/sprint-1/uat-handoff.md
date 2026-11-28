@@ -1,5 +1,7 @@
 # EventCheck Sprint 1 UAT Handoff
 
+> **Post-execution status (28 Nov 2026):** The independent team recorded Sprint 1 **Accepted** at 20:16 ICT for commit `12f30b725ce290839a4321b67a04a56a89111f71` / Cloud Run revision `eventcheck-00013-kmb`. Jakkaphat's additional confirmation remains pending. The 28 Nov retest outcomes and their evidence qualifications are in the [canonical Lab 6 retest record](../../labs/lab-06/independent-uat-retest.md). Product Team-supplied DEP-01/02 screenshots partially document revision 00014, including its creation time, matching image digest, latest-ready and 100% traffic observation; see [release traceability](../../labs/lab-06/release-traceability.md). Exact traffic-switch time, full configuration difference, and current live deployment state remain unverified. This document's setup steps and original-run instructions below are historical handoff context, not a claim that the environment remains in its pre-execution state. Acceptance remains scoped to 00013 pending independent-team confirmation.
+
 ## Project and release
 
 | Item | Handoff value |
