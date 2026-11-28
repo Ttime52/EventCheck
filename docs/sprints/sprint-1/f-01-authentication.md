@@ -183,6 +183,7 @@ Important TDD candidates: TEST-F01-06 and TEST-F01-07 for exact idle/absolute ex
 | 0.3 | 2026-11-14 | Approved/Accepted for Implementation | Teammate accepted the F-01 authentication design, including implemented endpoints, server-side PostgreSQL sessions, and password hashing. Completion, security-risk acceptance, and PR merge approval remain pending. |
 | 0.4 | 2026-11-14 | Approved/Accepted for Implementation | Recorded the accepted conditional dependency-risk decision, teammate review record, AC-F01-09 security verification, and current-commit verification results. F-02 integration and PR merge approval remain pending. |
 | 0.5 | 2026-11-15 | Approved/Pass for Sprint 1 | Recorded integrated F-02 checks, PR #20 release-candidate evidence, all AC results, accepted deployment-scope limitation, and final Sprint 1 approval. |
+| Lab 7 L7-02 draft | 2026-11-29 | Team-agreed policy; contract peer review pending | Adds a prospective 15-minute idle amendment to Q-09 without altering the accepted Sprint 1 30-minute contract or its execution evidence. See Section F and [Issue #71](https://github.com/Ttime52/EventCheck/issues/71). |
 
 ### Decisions and open items
 
@@ -278,3 +279,44 @@ Executed commands for this record:
 - Historical pre-commit workspace checks: `npm run typecheck`, `npm run build`, Prisma validation, and `git diff --check` passed; these results are not attributed to the tested commit without supporting logs.
 - `git diff --check` for this documentation correction: passed.
 - Invalid `eventcheck_test_backup` integration configuration: rejected with exit code 2.
+
+## F. Lab 7 L7-02 contract amendment
+
+**Status (2026-11-29):** The F-01 policy change was agreed by both members in [L7-01 Issue #71](https://github.com/Ttime52/EventCheck/issues/71). This revised engineering contract awaits teammate review in L7-02. Application code and automated tests still implement the original 30-minute rule; no 15-minute execution result is claimed. The accepted Sprint 1 contract, AC-F01-06/07, TEST-F01-06/07, and their recorded results above remain historical evidence at `da3fa630be862955c973cc9e0c8cddcc5e1dcd6e`.
+
+### F.1 Revised rule and design
+
+Q-09, FR-04, BR-04, and NFR-03 now require a 15-minute idle cutoff for both Participant and Organizer sessions. On each route guarded by `requireAuth`, use server time and persisted `lastActivityAt`: a session is valid only while `now < lastActivityAt + 15 minutes`, `now < absoluteExpiry`, and `invalidatedAt` is null. At 14:59.999 idle it may succeed; at exactly 15:00.000 or later it must return HTTP 401 with `UNAUTHENTICATED`, invalidate an existing expired session, clear its cookie, and neither run the protected handler nor refresh activity. A missing, malformed, revoked, or absolute-expired session remains rejected. The first applicable expiry or invalidation condition wins.
+
+A successful protected request before both cutoffs updates `lastActivityAt` to server time. The guarded database update must enforce the same idle and absolute bounds. Public event discovery does not refresh a session because it does not use `requireAuth`. The absolute cutoff remains 8 hours from authentication and never moves with activity. Login, logout and replay invalidation, cookie flags, Origin/CSRF protection, role and owner checks, and the frontend's existing expired-session sign-in state remain unchanged. No Session schema or migration change is needed.
+
+### F.2 Agreed acceptance criteria
+
+The IDs and behavior below are carried from Issue #71; these are prospective Lab 7 criteria, separate from accepted Sprint 1 AC-F01-06/07.
+
+| ID | Given / When / Then |
+| --- | --- |
+| AC-L7-01-01 | Given a valid Participant or Organizer session before its absolute expiry, when a protected request occurs 14:59.999 after last activity, then it authenticates and refreshes `lastActivityAt`. |
+| AC-L7-01-02 | Given a valid session before absolute expiry, when a protected request occurs exactly 15:00.000 after last activity, then it returns HTTP 401 `UNAUTHENTICATED`, invalidates the row, clears the cookie, and does not refresh activity. |
+| AC-L7-01-03 | Given a session idle longer than 15 minutes, when a protected request occurs, then it returns HTTP 401 without a protected response or mutation. |
+| AC-L7-01-04 | Given valid activity before the cutoff, when another protected request occurs less than 15 minutes after that activity, then it succeeds; only the idle deadline moves, not `absoluteExpiry`. |
+| AC-L7-01-05 | Given a session at its 8-hour absolute lifetime, when a protected request occurs, then it returns HTTP 401 despite recent activity; a fresh login can establish a new session. |
+| AC-L7-01-06 | Given valid Participant and Organizer sessions, when they access protected routes, then existing server-side role and ownership rules still restrict them; public discovery remains anonymous. |
+| AC-L7-01-07 | Given an authenticated session, when logout succeeds and the old cookie is replayed, then the old server-side session remains invalid and protected access returns HTTP 401. |
+
+### F.3 STS amendment (planned; no execution claimed)
+
+Use a controlled clock and isolated session/database fixtures; never wait 15 real minutes. Assert the HTTP status/body, cookie, persisted `Session` fields, and absence of protected domain mutations where applicable. The test oracle must contain a literal 15-minute cutoff, independent of the production `IDLE_MS` constant. Existing `TEST-F01-06` has a 29:59/30:00 historical expectation and must be revised for the new rule in L7-03; `TEST-F01-07` remains the 8-hour regression reference. The recorded Sprint 1 results above are not overwritten.
+
+| Planned test ID | AC | Preconditions and setup | Action / simulated time | Expected result | Verification method |
+| --- | --- | --- | --- | --- | --- |
+| TEST-L7-01-01 | AC-L7-01-01 | Participant and Organizer sessions; fixed server clock; `absoluteExpiry` in future | Call `/api/v1/me` 14:59.999 after each stored last activity | HTTP 200; each `lastActivityAt` advances to request time | API/DB integration, clock control, session row assertion |
+| TEST-L7-01-02 | AC-L7-01-02 | Fresh valid session; fixed clock; absolute expiry in future | Call `/api/v1/me` exactly 15:00.000 idle | HTTP 401 `UNAUTHENTICATED`; cookie cleared; row invalidated; `lastActivityAt` unchanged | API/DB integration and Set-Cookie assertion; future L7-03 RED case |
+| TEST-L7-01-03 | AC-L7-01-03 | Participant session, published Event, no registration; fixed clock | At 15:00.001 idle, POST registration with valid Origin | HTTP 401, no Registration inserted, no private response | API/DB integration, row-count and response assertion |
+| TEST-L7-01-04 | AC-L7-01-04 | Valid session with absolute expiry fixed 8 hours from login | Make protected request before 15 minutes, then another within 15 minutes of refreshed activity | Both succeed; second request uses refreshed idle window; `absoluteExpiry` unchanged | API/DB integration, controlled clock and both timestamps |
+| TEST-L7-01-05 | AC-L7-01-05 | Valid session with activity shortly before fixed 8-hour expiry | Call protected route at exactly 8 hours, then log in again | Old session returns 401 and cannot be revived; new session succeeds with distinct ID | API/DB integration, controlled clock, row/cookie assertions; preserve TEST-F01-07 |
+| TEST-L7-01-06 | AC-L7-01-06 | Anonymous, Participant, Organizer, owned and non-owned Events | Call public discovery, Organizer-only create/owner route, and Participant-only route | Public list succeeds; wrong role returns 403; non-owner retains existing denial; authorized actor succeeds | API/DB integration, route statuses and no unauthorized mutation; preserve TEST-F01-08 |
+| TEST-L7-01-07 | AC-L7-01-07 | Valid session and retained old cookie | Logout with valid Origin, replay cookie on `/api/v1/me` and a protected route | Logout invalidates row and clears cookie; replay returns 401 | API/DB integration, row and cookie assertions; preserve TEST-F01-04 |
+| TEST-L7-01-08 | AC-L7-01-02, AC-L7-01-03, AC-L7-01-06 | Expired Participant and Organizer sessions; representative Sprint 1, 2 and 3 protected fixtures | Call registration, cancellation, attendance, and owner summary routes after cutoff | Each returns 401 before role/owner/domain work; no protected mutation or data disclosure | API/DB integration, response and domain-row assertions |
+
+Related unchanged checks: TEST-F01-01/02/03 for login/current identity, TEST-F01-04/05 for logout and invalid sessions, TEST-F01-08 for authorization, TEST-F01-10/11 for CSRF and cookie properties, and TEST-F01-12 for the expired-session UI. The detailed impact and coverage matrix is in [L7-02 change impact](../../labs/lab-07/l7-02-change-impact.md).
