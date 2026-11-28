@@ -60,7 +60,7 @@ The filtered F-02 run repeats existing cases; it does not add unique tests. No l
 - Before: corrected End Time remained an alert and `aria-invalid=true`, with the stale form summary.
 - After: the obsolete error, ARIA invalid state and summary clear; unrelated errors and native capacity rejection remain.
 - These are React Testing Library/jsdom tests with mocked authentication/list/422 API responses. Invalid requests produce no extra publishing POST and no frontend success. They do **not** independently prove database persistence behavior. No database operation was executed; server validation code was not modified.
-- No browser screenshots, Playwright execution, CI run, deployment or independent UAT retest are claimed. Those remain follow-up gates, including deployed-browser native validation and independent OBS-03 retest.
+- At the time this local RED/GREEN report was written, browser screenshots, CI, deployment and independent UAT retest were pending. The later independent retest is now recorded separately in [Lab 6 retest results](../../independent-uat-retest.md): OBS-03/UAT-06 passed with E-01–E-03 and was rechecked with E-26. Capacity 0 was blocked by native browser validation, so that retest did not exercise server-side capacity-zero rejection. Reported deployment identity and revision qualifications are in [release traceability](../../release-traceability.md).
 - No OBS-04/OBS-07, Sprint 2 features, contracts, schemas, authorization, existing UAT evidence or seed data were changed.
 
 ## Changed files and readiness
@@ -69,4 +69,4 @@ The filtered F-02 run repeats existing cases; it does not add unique tests. No l
 - `client/src/obs03-validation.test.tsx`: four focused component tests.
 - This directory: new report, separate original RED output/source snapshot, GREEN output and local-check output.
 
-Ready for peer review of the local uncommitted change. Commit, PR creation, CI, deployment and independent UAT acceptance are pending owner instructions and the normal team review process.
+Historical readiness note: this evidence was initially prepared before commit/PR/CI/deployment. The fix was subsequently committed as `6a8d10431161d5a92c749a7937f5afaa85099991`, merged through PR #68, included in the reported release, and independently retested as documented above. This original RED/GREEN output remains unchanged.

@@ -1,6 +1,8 @@
 # EventCheck Sprint 1 UAT Execution Results
 
-**Template status:** No independent UAT execution results have been entered. All cases are `NOT RUN`.
+**Historical template status:** The original UAT-01–UAT-08 rows below remain `NOT RUN` because the original run report (`EventCheck_UAT1_Note.md`) was not available to verify per-case outcomes. The completed independent retest is recorded in the [canonical Lab 6 retest record](../../labs/lab-06/independent-uat-retest.md), with the tester-authored report preserved in its evidence folder. Do not infer individual original-case results from the report's aggregate `6 PASS / 2 BLOCKED`.
+
+**Completed retest (28 Nov 2026):** Run `T47-20261128-01` reports final PASS for OBS-03/UAT-06, OBS-04/UAT-01, OBS-07/UAT-03 on rerun (initial FAIL preserved), UAT-05, and UAT-07 (qualified by unresolved revision-00014 metadata). Independent acceptance was recorded as Accepted at 20:16 ICT for commit `12f30b725ce290839a4321b67a04a56a89111f71` / revision `eventcheck-00013-kmb`; second tester confirmation by Jakkaphat remains pending. The report does not automatically extend acceptance to revision 00014.
 
 ## Run information
 

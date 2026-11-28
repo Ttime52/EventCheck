@@ -1,6 +1,6 @@
 # EventCheck Sprint 1 — Independent UAT Retest Results
 
-**Execution status:** Blank template for Sec01-Team047. Enter observed results only after testing the confirmed deployment.
+**Template status:** This reusable blank form is retained unchanged below. The completed run `T47-20261128-01` is recorded in the [canonical completed retest record](../../../labs/lab-06/independent-uat-retest.md) and the preserved tester report. Do not enter those results into this template by copying or overwriting the original case history; use an additional run copy if a future rerun is needed.
 
 ## A. Tester information
 
