@@ -163,5 +163,5 @@ test("TEST-F02-06/14: expired Organizer event session returns safely to login", 
 
   await expect(page.getByRole("form", { name: "Login" })).toBeVisible();
   await expect(page.getByText("Welcome, Demo Organizer")).not.toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Session expired; sign in again");
+  await expect(page.locator('.login-card > [role="status"]')).toHaveText("Session expired; sign in again");
 });
