@@ -1,0 +1,21 @@
+Issue #73 — preserved
+Started: 2026-11-29 01:09:18 Asia/Bangkok
+HEAD: 56ec6b885b1c13f1f423c2d22972817c28d5749f + uncommitted test/evidence files
+Command: npm run test --workspace server -- src/l7-auth.integration.test.ts --no-file-parallelism -t TEST-L7-01-01|TEST-L7-01-04|TEST-L7-01-05|TEST-L7-01-06|TEST-L7-01-07
+Exit: 0
+Guard: 127.0.0.1:5433/eventcheck_test?schema=public; database/schema confirmed read-only
+Config source: existing isolated E2E configuration when shell DATABASE_URL unset; no credentials printed
+
+
+> test
+> vitest run src/l7-auth.integration.test.ts --no-file-parallelism -t TEST-L7-01-01|TEST-L7-01-04|TEST-L7-01-05|TEST-L7-01-06|TEST-L7-01-07
+
+
+ RUN  v3.2.7 /Users/dinoden/EventCheck/server
+
+ ✓ src/l7-auth.integration.test.ts (12 tests | 7 skipped) 399ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed | 7 skipped (12)
+   Start at  01:09:19
+   Duration  589ms (transform 45ms, setup 0ms, collect 95ms, tests 399ms, environment 0ms, prepare 25ms)

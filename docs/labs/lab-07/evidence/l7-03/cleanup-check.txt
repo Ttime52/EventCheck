@@ -1,0 +1,2 @@
+Read-only post-run cleanup check: L7 synthetic users=0; L7 synthetic events=0.
+No deletion was performed by this check.
