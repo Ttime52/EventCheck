@@ -18,7 +18,8 @@
 | Triage purpose | Record each reported observation, the evidence-backed classification and severity, the owner/action, and the remaining resolution and retest gates. |
 | Triage participants | Prior repository records describe issue reviews dated 28 November 2026 ICT. Live review records, Product Team role/roster confirmation, and review of this document are not freshly verified. |
 | Historical triage baseline | `7fb3620f2288b4062ccffa88c262bee42207dab5` — local Git history identifies this as the PR #69 merge commit and the historical baseline for the earlier triage record. |
-| Current documentation branch baseline | `docs/lab6-final-uat-acceptance` at `c71f9b80ac641452c37085b6965e7f25a1ec3c3b` — verified as the current local branch HEAD; `sprint-1-staging` and `origin/sprint-1-staging` also point here. This is the documentation package baseline, not the reported UAT-tested version. |
+| Pre-PR documentation branch baseline | `c71f9b80ac641452c37085b6965e7f25a1ec3c3b` — local Git history identifies this as `sprint-1-staging` and `origin/sprint-1-staging` at documentation-package preparation. This is not the UAT-tested version. |
+| Previously reviewed PR #81 HEAD | `65591418272de743e4b9fc19864aab046a33b6a4` — documentation commit reviewed before the current follow-up. This stable provenance label does not imply the moving branch HEAD after subsequent review updates. |
 
 ### Referenced sources
 
@@ -144,10 +145,10 @@ Only a GitHub triage review or other recorded team decision is treated as a conf
 - **Sprint 1 reference:** System responsibility `SR-04` and `NFR-09`/`NFR-10` address traceable contracts and reproducible verification. F-03 `AC-F03-14` maps feature acceptance criteria to tests/evidence; it does not by itself assert that an app endpoint exposes a deployed SHA.
 - **Classification:** **Pending team decision.** Initial proposal is a release-traceability/documentation issue rather than a confirmed application defect.
 - **Severity / user impact:** N/A pending release verification; inability to identify the tested version undermines confidence in UAT evidence.
-- **Triage rationale:** The tested SHA, service revision, image digest, and scope relationship have not been independently established. This finding cannot be closed merely because application endpoints do not expose a SHA.
+- **Triage rationale:** Supplied report and Product Team screenshots now document 00013/00014 metadata and a matching platform image digest, but were not checked against live GitHub/GCP. Exact traffic-switch time, complete configuration difference, case-to-revision mapping and 00014 acceptance scope remain unresolved. This finding cannot be closed merely because application endpoints do not expose a SHA.
 - **Disposition / owner:** Verify the exact tested Git SHA, Cloud Run revision and image digest from deployment records; compare it with the agreed Sprint 1 baseline and document the release relationship. Release owner is unassigned.
-- **Supporting evidence / links:** Full SHA and URL are supplied with the observation summary; original execution report and deployment attestation are not local. No dedicated Issue/PR was found.
-- **Status / retest:** **Verification open / pending.**
+- **Supporting evidence / links:** The independent report supplies full SHA and 00013 release metadata; Product Team captures DEP-01/02 add the 00014 creation timestamp, image digest, marker and traffic observation. See [release traceability](../../labs/lab-06/release-traceability.md) and [deployment evidence](../../labs/lab-06/evidence/deployment/README.md). The original UAT report and dedicated Issue/PR are unavailable.
+- **Status / retest:** **Verification open / pending.** Finding classification remains pending teammate confirmation; partial provenance does not resolve it.
 - **Closure criteria:** Attach verifiable deployment-to-commit/image evidence and document whether the release preserved the agreed Sprint 1 acceptance scope. Keep open if identity or scope remains uncertain.
 
 ### OBS-07 — Duplicate Participant display names
@@ -203,13 +204,13 @@ No passwords, tokens, session cookies, or database credentials belong in the han
 
 - **Original execution report:** `EventCheck_UAT1_Note.md` and original-run screenshots remain unavailable. Keep original UAT-01–08 template rows `NOT RUN`; do not infer individual outcomes from aggregate `6 PASS / 2 BLOCKED`. The completed independent retest report and its 27 screenshot assets are archived separately in the Lab 6 evidence directory.
 - **Completed retest:** See the canonical report for OBS-03, OBS-04, OBS-07 (initial FAIL then final PASS), UAT-05, and qualified UAT-07. Acceptance is recorded for commit `12f30b7…` / revision `eventcheck-00013-kmb`.
-- **Tracker and GCP verification:** Current issue/PR/review/CI states and live Cloud Run metadata were unavailable in this pass. Source report deployment details are report-supplied; revision 00014 remains outside the exact acceptance.
+- **Tracker and GCP verification:** Current issue/PR/review/CI states and live Cloud Run metadata were unavailable in this pass. Product Team-supplied screenshots partially document revision 00014; the exact traffic-switch time and complete configuration difference remain unavailable. Revision 00014 remains outside the exact recorded acceptance pending independent-team confirmation.
 - **UAT-01 / OBS-04:** Independent deployed retest PASS is recorded in the canonical report. Local synthetic fixture screenshots remain separate evidence.
 - **UAT-03 / OBS-07:** Initial failure and successful rerun are both preserved. The rerun verifies UI/registration outcomes; the tester did not inspect the database maintenance command.
 - **UAT-05:** Independent cross-organizer check PASS is recorded for the completed retest. The historical handoff's Organizer B identity conflict remains a documentation concern for any future run; it does not invalidate the reported case result.
 - **UAT-06 / OBS-03:** Independent retest PASS is recorded. Capacity-0 server-side rejection remains untested because native browser validation prevented submission.
-- **UAT-07:** Tester reports PASS with qualifications; 00014 creation time/digest and explicit no-reset confirmation remain unverified. Do not claim all steps ran on one exact revision.
-- **OBS-06:** The report supplies commit/image/revision details for 00013, but they were not freshly verified against live GitHub/GCP. Keep independent release-traceability verification open.
+- **UAT-07:** Tester reports PASS with qualifications. DEP-01 places creation of Registration `55a08be7…` before revision 00014 creation; the tester later observed the same ID/status/timestamp after the reported revision change. Exact traffic-switch time, full configuration difference and operator no-reset confirmation remain unverified; do not attribute all observations to one exact revision.
+- **OBS-06:** The report and Product Team captures provide partial commit/image/revision provenance, including a matching digest. They were not freshly verified through live GitHub/GCP; configuration, traffic-switch timing, case mapping and acceptance scope remain open. Keep classification pending teammate confirmation and release-traceability verification open.
 - **Acceptance:** Sec01-Team047 recorded Accepted at 20:16 ICT for 00013; Jakkaphat's additional confirmation remains pending. Do not extend acceptance to 00014.
 
 ## 8. Review participation record
@@ -247,4 +248,4 @@ This table records historically reported/repository-recorded activity, not a fre
 - Unsupported contract IDs, owners, account mappings, deployment details, and team decisions are marked pending rather than inferred.
 - Accepted defects have RED/GREEN, review, CI, merge, report-supplied deployment, and report-supplied retest records; current tracker state is not represented as independently verified.
 - Product review participation and CI outcomes are attributed to repository/report records; live GitHub state remains unverified.
-- Retest outcomes and acceptance are attributed to the preserved independent report; exact 00014 deployment verification and original per-case history remain unavailable.
+- Retest outcomes and the recorded 00013 acceptance are attributed to the preserved independent report. Product Team screenshots add partial 00014 evidence; exact traffic-switch time, full configuration difference and original per-case history remain unavailable.
