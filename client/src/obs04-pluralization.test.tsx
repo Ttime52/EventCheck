@@ -12,8 +12,10 @@ type DiscoveryEvent = {
   startAt: string;
   endAt: string;
   capacity: number;
+  registrationDeadline: string | null;
   remainingPlaces: number;
   registrationAvailable: boolean;
+  registrationOpen: boolean;
 };
 
 function response(body: unknown, ok = true, status = ok ? 200 : 401) {
@@ -29,8 +31,10 @@ function makeEvent(remainingPlaces: number, registrationAvailable = true): Disco
     startAt: "2026-12-01T02:00:00.000Z",
     endAt: "2026-12-01T04:00:00.000Z",
     capacity: Math.max(remainingPlaces, 5),
+    registrationDeadline: null,
     remainingPlaces,
     registrationAvailable,
+    registrationOpen: true,
   };
 }
 
