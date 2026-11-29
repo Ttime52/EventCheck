@@ -1,0 +1,34 @@
+Issue #74 — suite
+Started: 2026-11-29 11:17:24 Asia/Bangkok
+HEAD: 7dc10791f9a44c11a905acd315b5a491de65d6b2
+Working-tree status at launch:
+M server/src/auth.ts
+?? docs/labs/lab-07/evidence/l7-04/
+?? docs/labs/lab-07/l7-04-green-test-evidence.md
+?? server/scripts/.l7-04-green-check.mjs
+Test source SHA-256: bc92d295f39c2032903294c49504462d459be3d79904614fcb68c0379a33db86
+Production authentication source SHA-256: 81cc10fda6d5cd52d4d371896232bef7ea5df9295cc37443f63f6a4dbfe97231
+Command argv: ["npm","run","test","--workspace","server","--","src/l7-auth.integration.test.ts","--no-file-parallelism"]
+Outcome: EXIT 0
+Exit code: 0
+Signal: none
+Process error: none
+Timed out: no
+Database config source: E2E_DATABASE_URL loaded from .env
+Guard: 127.0.0.1:5433/eventcheck_test?schema=public; connected database/schema verified read-only before test execution
+No credential values recorded.
+
+
+> test
+> vitest run src/l7-auth.integration.test.ts --no-file-parallelism
+
+
+ RUN  v3.2.7 /Users/dinoden/EventCheck/server
+
+ ✓ src/l7-auth.integration.test.ts (12 tests) 668ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  11:17:25
+   Duration  897ms (transform 45ms, setup 0ms, collect 129ms, tests 668ms, environment 0ms, prepare 25ms)
+
