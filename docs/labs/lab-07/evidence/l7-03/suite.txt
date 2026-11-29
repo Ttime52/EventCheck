@@ -1,0 +1,134 @@
+Issue #73 — suite
+Started: 2026-11-29 01:09:17 Asia/Bangkok
+HEAD: 56ec6b885b1c13f1f423c2d22972817c28d5749f + uncommitted test/evidence files
+Command: npm run test --workspace server -- src/l7-auth.integration.test.ts --no-file-parallelism
+Exit: 1
+Guard: 127.0.0.1:5433/eventcheck_test?schema=public; database/schema confirmed read-only
+Config source: existing isolated E2E configuration when shell DATABASE_URL unset; no credentials printed
+
+
+> test
+> vitest run src/l7-auth.integration.test.ts --no-file-parallelism
+
+
+ RUN  v3.2.7 /Users/dinoden/EventCheck/server
+
+ ❯ src/l7-auth.integration.test.ts (12 tests | 7 failed) 621ms
+   ✓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-01: both roles authenticate at 14m59.999s and refresh persisted activity 45ms
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 0 11ms
+     → expected 200 to be 401 // Object.is equality
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 1 11ms
+     → expected 200 to be 401 // Object.is equality
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-03: 15m00.001s rejects an otherwise eligible registration without writes 42ms
+     → expected 201 to be 401 // Object.is equality
+   ✓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-04: real login and activity at 14m/28m refresh only the idle timestamp 73ms
+   ✓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-05: exact 8-hour absolute expiry wins over recent activity; fresh login works 118ms
+   ✓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-06: public reads, both roles and owner restrictions preserve authorization 57ms
+   ✓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-07: logout invalidates, clears cookie and rejects old-cookie replay 84ms
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects registration with independent valid-route controls 35ms
+     → expected 201 to be 401 // Object.is equality
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects cancellation with independent valid-route controls 26ms
+     → expected 200 to be 401 // Object.is equality
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects attendance with independent valid-route controls 23ms
+     → expected 201 to be 401 // Object.is equality
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects summary with independent valid-route controls 21ms
+     → expected 200 to be 401 // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 5 passed (12)
+   Start at  01:09:17
+   Duration  955ms (transform 65ms, setup 0ms, collect 143ms, tests 621ms, environment 0ms, prepare 33ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 0
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 1
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ denied src/l7-auth.integration.test.ts:54:25
+     52| }
+     53| async function denied(result: request.Response, original: Awaited<Retu…
+     54|   expect(result.status).toBe(401); // First RED assertion: never deriv…
+       |                         ^
+     55|   expect(result.body).toEqual({ error: { code: "UNAUTHENTICATED", mess…
+     56|   expect([result.headers["set-cookie"]].flat().some(value => /^eventch…
+ ❯ src/l7-auth.integration.test.ts:105:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-03: 15m00.001s rejects an otherwise eligible registration without writes
+AssertionError: expected 201 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 201
+
+ ❯ denied src/l7-auth.integration.test.ts:54:25
+     52| }
+     53| async function denied(result: request.Response, original: Awaited<Retu…
+     54|   expect(result.status).toBe(401); // First RED assertion: never deriv…
+       |                         ^
+     55|   expect(result.body).toEqual({ error: { code: "UNAUTHENTICATED", mess…
+     56|   expect([result.headers["set-cookie"]].flat().some(value => /^eventch…
+ ❯ src/l7-auth.integration.test.ts:114:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects registration with independent valid-route controls
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects attendance with independent valid-route controls
+AssertionError: expected 201 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 201
+
+ ❯ denied src/l7-auth.integration.test.ts:54:25
+     52| }
+     53| async function denied(result: request.Response, original: Awaited<Retu…
+     54|   expect(result.status).toBe(401); // First RED assertion: never deriv…
+       |                         ^
+     55|   expect(result.body).toEqual({ error: { code: "UNAUTHENTICATED", mess…
+     56|   expect([result.headers["set-cookie"]].flat().some(value => /^eventch…
+ ❯ src/l7-auth.integration.test.ts:190:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects cancellation with independent valid-route controls
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects summary with independent valid-route controls
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ denied src/l7-auth.integration.test.ts:54:25
+     52| }
+     53| async function denied(result: request.Response, original: Awaited<Retu…
+     54|   expect(result.status).toBe(401); // First RED assertion: never deriv…
+       |                         ^
+     55|   expect(result.body).toEqual({ error: { code: "UNAUTHENTICATED", mess…
+     56|   expect([result.headers["set-cookie"]].flat().some(value => /^eventch…
+ ❯ src/l7-auth.integration.test.ts:190:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/dinoden/EventCheck/server
+npm error workspace @eventcheck/server
+npm error location /Users/dinoden/EventCheck/server
+npm error command failed
+npm error command sh -c vitest run src/l7-auth.integration.test.ts --no-file-parallelism

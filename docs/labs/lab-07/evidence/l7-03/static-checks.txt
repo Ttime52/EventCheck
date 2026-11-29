@@ -1,0 +1,16 @@
+Recorded: 2026-11-29T01:10:13.198944+07:00
+COMMAND: git diff --exit-code 19a4a09 HEAD -- server/src/auth.ts server/src/app.ts server/prisma/schema.prisma
+EXIT: 0
+
+COMMAND: git diff --exit-code -- server/src/auth.ts server/src/app.ts server/prisma/schema.prisma
+EXIT: 0
+
+COMMAND: node --check server/scripts/l7-03-red-check.mjs
+EXIT: 0
+
+COMMAND: git diff --check
+EXIT: 0
+
+server/src/l7-auth.integration.test.ts SHA256 bc92d295f39c2032903294c49504462d459be3d79904614fcb68c0379a33db86
+server/scripts/l7-03-red-check.mjs SHA256 856984159dc44806f342c4d97f40ad013031820abe5972338408c59a43f45f57
+server/src/auth.ts SHA256 1fd92dd7b5f3c7ad6f19ad56c42fc5d18044c0c6ad0c97541dee74b6b1a5a486
