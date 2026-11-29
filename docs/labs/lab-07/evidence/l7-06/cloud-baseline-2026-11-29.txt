@@ -1,0 +1,45 @@
+EventCheck L7-06 Cloud baseline — sanitized owner-reported observation
+Observation date: 2026-11-29
+Revision inspection time: 2026-11-29T06:55:18Z
+Source: owner-executed, read-only Google Cloud Shell commands; values transcribed
+from the owner's supplied evidence. This is a sanitized summary, not verbatim CLI output.
+
+Authentication: Google Cloud authentication restored successfully.
+Project access: cpe334-th-008
+Region: asia-southeast1
+Service: eventcheck
+Service URL: https://eventcheck-4otxlp3nna-as.a.run.app
+Latest created revision: eventcheck-00016-hfp
+Latest ready revision: eventcheck-00016-hfp
+Serving revision: eventcheck-00016-hfp
+Traffic: 100%
+Service Ready: True
+Service ConfigurationsReady: True
+Service RoutesReady: True
+Revision creation time: 2026-11-28T16:33:04.560141Z
+Revision Ready: True
+Revision Active: True
+Revision ContainerHealthy: True
+Revision ContainerReady: True
+Revision ResourcesAvailable: True
+Revision configured image digest (spec.containers[0].image):
+  sha256:84ba17ce34edcd6184d941caaec67de60c40b18fc0ddc65bbd0b0114e9990742
+Revision status.imageDigest:
+  sha256:84ba17ce34edcd6184d941caaec67de60c40b18fc0ddc65bbd0b0114e9990742
+
+Public service-level health checks, approximately 2026-11-29T06:52:58Z:
+  GET /health     -> HTTP 200 {"status":"ok"}
+  GET /api/ready  -> HTTP 200 {"status":"ready"}
+These checks used the service URL; they were not pinned to a revision.
+
+Five latest eventcheck-migrate executions inspected by the owner:
+  eventcheck-migrate-db9nn  COMPLETE 1/1; RUNNING 0; 2026-11-28 16:32:39 UTC
+  eventcheck-migrate-kgbjt  COMPLETE 1/1; RUNNING 0; 2026-11-28 15:51:43 UTC
+  eventcheck-migrate-wqxm8  COMPLETE 1/1; RUNNING 0; 2026-11-28 09:35:15 UTC
+  eventcheck-migrate-cxvkm  COMPLETE 1/1; RUNNING 0; 2026-11-22 12:47:55 UTC
+  eventcheck-migrate-hnh85  COMPLETE 1/1; RUNNING 0; 2026-11-22 11:10:40 UTC
+
+Limit: successful job execution history does not independently verify the live
+database migration ledger. No database query or mutation was performed for this
+record. No credentials, account identifiers, cookies, tokens, connection strings
+or secret payloads are included.

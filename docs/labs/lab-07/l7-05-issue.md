@@ -37,20 +37,20 @@ Record the tested SHA and working-tree state, commands, environment, database id
 
 Peer reviewer checklist:
 
-- [ ] Confirm Lab 7 tests actually run against PostgreSQL in CI and no required suite silently skips.
-- [ ] Reproduce the test results and verify assertions were not weakened.
-- [ ] Check test data isolation and cleanup.
-- [ ] Check F-02 expiration-message locator and F-01 through F-08 relevant coverage.
-- [ ] Confirm 15-minute idle and 8-hour absolute policies remain unchanged.
-- [ ] Confirm evidence names the tested commit and reports failed/skipped tests truthfully.
+- [x] Confirm Lab 7 tests actually run against PostgreSQL in CI and no required suite silently skips.
+- [x] Reproduce the test results and verify assertions were not weakened.
+- [x] Check test data isolation and cleanup.
+- [x] Check F-02 expiration-message locator and F-01 through F-08 relevant coverage.
+- [x] Confirm 15-minute idle and 8-hour absolute policies remain unchanged.
+- [x] Confirm evidence names the tested commit and reports failed/skipped tests truthfully.
 
 ## Completion criteria
 
-- [ ] Local PostgreSQL integration and full E2E results recorded.
-- [ ] Required CI checks pass and show the Lab 7 suite executing.
-- [ ] Teammate provides substantive review and approval.
-- [ ] PR merges into `sprint-2-staging`; merge SHA and post-merge verification recorded.
+- [x] Local PostgreSQL integration and full E2E results recorded.
+- [x] Required CI checks pass and show the Lab 7 suite executing.
+- [x] Teammate provides substantive review and approval.
+- [x] PR merges into `sprint-2-staging`; merge SHA and post-merge verification recorded.
 
 Do not merge into `main` or deploy to GCP in L7-05.
 
-Local execution evidence: `docs/labs/lab-07/regression-integration.md`. CI, review, and staging merge remain pending until performed.
+Local execution evidence: `docs/labs/lab-07/regression-integration.md`. L7-05 review and staging integration are complete: PR #88 was approved and merged at staging revision `45f56764c2bd2dd2641edc9da4566efa63eae548`; CI run [#46230445422](https://github.com/Ttime52/EventCheck/actions/runs/46230445422) passed on an identical Git tree. The release PR and deployment remain with L7-06 / Issue #76.

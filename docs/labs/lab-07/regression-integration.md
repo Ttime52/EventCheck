@@ -9,7 +9,7 @@
 - Database: `eventcheck_test/public` at `127.0.0.1:5433`, verified by read-only query. Prisma reported all seven migrations applied. The development database on port 5432 was not used.
 - `server/src/auth.ts` retains the 15-minute idle limit and independent 8-hour absolute lifetime.
 - CI workflow: `.github/workflows/ci-docker.yml`, job `test-and-docker`. It starts PostgreSQL with a health check, runs migrations and seed, then invokes the guarded integration runner. [CI run 46229329347](https://github.com/Ttime52/EventCheck/actions/runs/46229329347) passed on PR head `756f3b28af5595716c352bf5a7fd334237db4519`; see the [sanitized CI summary](evidence/l7-05/ci-run-46229329347.md).
-- Tracking Issue: [#75](https://github.com/Ttime52/EventCheck/issues/75). [PR #88](https://github.com/Ttime52/EventCheck/pull/88) targets `sprint-2-staging`. Review and staging merge are pending.
+- Tracking Issue: [#75](https://github.com/Ttime52/EventCheck/issues/75). [PR #88](https://github.com/Ttime52/EventCheck/pull/88) was approved and merged into `sprint-2-staging`. Its final reviewed head was `922c3edf11da6b25b94e47d21b35e2a0f9804f1a`; the integrated staging revision is `45f56764c2bd2dd2641edc9da4566efa63eae548`.
 
 ## Execution record
 
@@ -67,4 +67,10 @@ The AC ranges below identify relevant contract criteria, not a claim that every 
 
 ## CI and staging integration
 
-CI run `46229329347` succeeded on PR #88. The job log confirms PostgreSQL identity and schema, 7 applied migrations, Lab 7 12/12, all PostgreSQL integration 102/102, frontend 37/37, backend unit 64/64 with 102 database tests skipped in that separate default command, E2E 30/30, and Docker build success. The required Lab 7 tests were not skipped in the PostgreSQL step. Peer review is requested from KwanchanokThungsuk but no review decision has been received. Staging merge SHA and post-merge verification are pending. No main merge or deployment was performed.
+The earlier [CI run #46229329347](https://github.com/Ttime52/EventCheck/actions/runs/46229329347) was a successful PR #88 run before the final traceability-documentation update. It remains historical evidence for its tested PR head; it is not the latest integrated-candidate run.
+
+PR #88 was reviewed by KwanchanokThungsuk, approved at final head `922c3edf11da6b25b94e47d21b35e2a0f9804f1a`, and merged into `sprint-2-staging` as `45f56764c2bd2dd2641edc9da4566efa63eae548` on 2026-11-29. The successful [CI run #46230445422](https://github.com/Ttime52/EventCheck/actions/runs/46230445422) tested generated merge revision `690844d051cff40ed54a4a4a839ffa9c4d7c4c70`. That revision and the integrated staging merge have identical parents and tree SHA `7932abc7c8752287f8920addb055b087a1eb98bc`, so the run tested the exact integrated Git tree.
+
+Run #46230445422 completed successfully: PostgreSQL integration 102/102 (including Lab 7 12/12 and the existing F-01 regression 7/7); backend unit phase 64 passed with 102 database tests skipped in that separate default invocation; client 37/37; Playwright 30/30; typecheck/build and Docker build passed. The PostgreSQL step applied the seven existing migrations to its isolated CI database and ran the guarded integration runner, including the Lab 7 suite. The integration runner also completed the F-06 restart check. Counts from separate unit and integration phases are not combined as unique tests.
+
+**L7-05 status: COMPLETE and handed off to L7-06 / Issue #76.** No main merge, deployment, or post-deployment verification is claimed by this L7-05 record.
