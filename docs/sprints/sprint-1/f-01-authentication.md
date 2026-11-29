@@ -183,7 +183,8 @@ Important TDD candidates: TEST-F01-06 and TEST-F01-07 for exact idle/absolute ex
 | 0.3 | 2026-11-14 | Approved/Accepted for Implementation | Teammate accepted the F-01 authentication design, including implemented endpoints, server-side PostgreSQL sessions, and password hashing. Completion, security-risk acceptance, and PR merge approval remain pending. |
 | 0.4 | 2026-11-14 | Approved/Accepted for Implementation | Recorded the accepted conditional dependency-risk decision, teammate review record, AC-F01-09 security verification, and current-commit verification results. F-02 integration and PR merge approval remain pending. |
 | 0.5 | 2026-11-15 | Approved/Pass for Sprint 1 | Recorded integrated F-02 checks, PR #20 release-candidate evidence, all AC results, accepted deployment-scope limitation, and final Sprint 1 approval. |
-| Lab 7 L7-02 draft | 2026-11-29 | Team-agreed policy; contract peer review pending | Adds a prospective 15-minute idle amendment to Q-09 without altering the accepted Sprint 1 30-minute contract or its execution evidence. See Section F and [Issue #71](https://github.com/Ttime52/EventCheck/issues/71). |
+| Lab 7 L7-02 initial amendment draft (historical status at that revision) | 2026-11-29 | Team-agreed policy; review was pending when the draft was recorded | Adds a prospective 15-minute idle amendment to Q-09 without altering the accepted Sprint 1 30-minute contract or its execution evidence. See Section F and [Issue #71](https://github.com/Ttime52/EventCheck/issues/71). The later approval is recorded in the next row. |
+| Lab 7 L7-02 through L7-05 follow-up | 2026-11-29 | L7-02 approved; implementation/regression integrated in staging | PR #85 was approved and merged. PRs #86–#88 completed RED, GREEN, and regression/CI integration; staging is `45f56764c2bd2dd2641edc9da4566efa63eae548`. The 15-minute change is verified in staging CI; the main release and deployment remain pending under Issue #76. Sprint 1's accepted 30-minute results remain historical. | [PR #85](https://github.com/Ttime52/EventCheck/pull/85), [PR #86](https://github.com/Ttime52/EventCheck/pull/86), [PR #87](https://github.com/Ttime52/EventCheck/pull/87), [PR #88](https://github.com/Ttime52/EventCheck/pull/88), [L7-05 evidence](../../labs/lab-07/regression-integration.md). |
 
 ### Decisions and open items
 
@@ -282,7 +283,7 @@ Executed commands for this record:
 
 ## F. Lab 7 L7-02 contract amendment
 
-**Status (2026-11-29):** The F-01 policy change was agreed by both members in [L7-01 Issue #71](https://github.com/Ttime52/EventCheck/issues/71). This revised engineering contract awaits teammate review in L7-02. Application code and automated tests still implement the original 30-minute rule; no 15-minute execution result is claimed. The accepted Sprint 1 contract, AC-F01-06/07, TEST-F01-06/07, and their recorded results above remain historical evidence at `da3fa630be862955c973cc9e0c8cddcc5e1dcd6e`.
+**Status update (2026-11-29):** Both members agreed to the prospective policy in [L7-01 Issue #71](https://github.com/Ttime52/EventCheck/issues/71); teammate review approved the L7-02 amendment in PR #85 at `52d908ca4947a231b0f9989eaa835f31754e98e6`, merged as `56ec6b885b1c13f1f423c2d22972817c28d5749f`. The 15-minute policy was implemented and verified through PRs #86–#88 and is integrated in staging at `45f56764c2bd2dd2641edc9da4566efa63eae548`. The `main` release and Cloud Run deployment remain pending under Issue #76. The accepted Sprint 1 contract, AC-F01-06/07, TEST-F01-06/07, and results remain historical evidence at `da3fa630be862955c973cc9e0c8cddcc5e1dcd6e`; the later amendment does not rewrite that baseline.
 
 ### F.1 Revised rule and design
 
@@ -304,9 +305,9 @@ The IDs and behavior below are carried from Issue #71; these are prospective Lab
 | AC-L7-01-06 | Given valid Participant and Organizer sessions, when they access protected routes, then existing server-side role and ownership rules still restrict them; public discovery remains anonymous. |
 | AC-L7-01-07 | Given an authenticated session, when logout succeeds and the old cookie is replayed, then the old server-side session remains invalid and protected access returns HTTP 401. |
 
-### F.3 STS amendment (planned; no execution claimed)
+### F.3 STS amendment and execution record
 
-Use a controlled clock and isolated session/database fixtures; never wait 15 real minutes. Assert the HTTP status/body, cookie, persisted `Session` fields, and absence of protected domain mutations where applicable. The test oracle must contain a literal 15-minute cutoff, independent of the production `IDLE_MS` constant. Existing `TEST-F01-06` has a 29:59/30:00 historical expectation and must be revised for the new rule in L7-03; `TEST-F01-07` remains the 8-hour regression reference. The recorded Sprint 1 results above are not overwritten.
+The accepted amendment was verified with a controlled clock and isolated PostgreSQL session fixtures; it does not wait 15 real minutes. The literal 15-minute oracle remains independent of production `IDLE_MS`. Existing Sprint 1 `TEST-F01-06` results remain historical and are not overwritten; the amended cases are separately identified as TEST-L7-01-01 through TEST-L7-01-08 below. Execution counts and CI evidence are in [L7-05 regression/integration evidence](../../labs/lab-07/regression-integration.md). The release deployment and real-time deployed idle check remain under Issue #76.
 
 | Planned test ID | AC | Preconditions and setup | Action / simulated time | Expected result | Verification method |
 | --- | --- | --- | --- | --- | --- |

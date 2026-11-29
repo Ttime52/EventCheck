@@ -1,6 +1,6 @@
 # L7-02 — F-01 idle session timeout change impact and contract review
 
-**Revision:** 2026-11-29, documentation draft for teammate review. **Policy agreement:** [L7-01 Issue #71](https://github.com/Ttime52/EventCheck/issues/71), with explicit comments from Ttime52 and KwanchanokThungsuk on 2026-11-29 Asia/Bangkok (2026-11-28 UTC). **L7-02 tracking:** [Issue #72](https://github.com/Ttime52/EventCheck/issues/72). **Editor:** documentation prepared on `lab7/behavior-change`; individual authorship is recorded by the documentation commit. **Peer reviewer:** KwanchanokThungsuk requested focused changes on [PR #85](https://github.com/Ttime52/EventCheck/pull/85) at `90cf2da`; renewed review is pending. No 15-minute application implementation, RED/GREEN result, or release is claimed. The branch also contains the independent F-02 Playwright locator correction described below.
+**Revision:** 2026-11-29; L7-02 accepted after teammate review. **Policy agreement:** [L7-01 Issue #71](https://github.com/Ttime52/EventCheck/issues/71), with explicit comments from Ttime52 and KwanchanokThungsuk on 2026-11-29 Asia/Bangkok (2026-11-28 UTC). **L7-02 tracking:** [Issue #72](https://github.com/Ttime52/EventCheck/issues/72). **Editor:** documentation prepared on `lab7/behavior-change`; individual authorship is recorded by the documentation commit. **Peer reviewer:** KwanchanokThungsuk requested focused changes on [PR #85](https://github.com/Ttime52/EventCheck/pull/85) at `90cf2da`; the updated revision `52d908ca4947a231b0f9989eaa835f31754e98e6` was approved and PR #85 merged at `56ec6b885b1c13f1f423c2d22972817c28d5749f`. Later implementation, GREEN, and regression evidence is recorded in the linked L7-03 through L7-05 documents. This document preserves the accepted Sprint 1 30-minute baseline and the prospective Lab 7 change history; it does not claim that the main release or deployment has occurred. The branch also contains the independent F-02 Playwright locator correction described below.
 
 ## Version and decision record
 
@@ -11,7 +11,7 @@
 | Intervening Sprint 2 | `12f036b8e597a46dbedcb5abcb6338d4f026f392` (F-05, PR #58); `03ad43193a91d3cdeec2dc60faa623e8c92e9f48` (F-06, PR #59); `7da4fd8b9ff97b702ece4a93d4c47d07b8dd1a5c` and `d3c52a24e6f4e0dda728577b246141d0a979d95b` (F-07, PR #60) | Added protected capacity/deadline, cancellation/re-registration, and attendance routes without changing F-01 idle policy. |
 | Later Sprint 3 | `25664f864a5b70a2d6fc1675c0c663a61a0d80bd` (PR #64) | Added protected owner summary API; no F-01 idle change. |
 | Actual pre-change main | `19a4a0921985ff4378e08fbeca245fd274dd3798` (PR #83 merge) | `server/src/auth.ts` still has `IDLE_MS = 30 * 60 * 1000`; this is the implementation the future RED test must exercise. |
-| Lab 7 contract draft | This document's future commit | Team-agreed 15-minute policy, pending teammate contract review. |
+| Lab 7 contract amendment | PR #85 head `52d908ca4947a231b0f9989eaa835f31754e98e6`, merged as `56ec6b885b1c13f1f423c2d22972817c28d5749f` | The team-agreed prospective 15-minute idle policy was approved for implementation. The accepted Sprint 1 30-minute evidence remains historical. |
 
 The agreed change is adaptive maintenance: reduce the idle cutoff to 15 minutes to limit exposure from unattended sessions, especially on shared devices. The old 30-minute behavior met Sprint 1 Q-09; it is not a defect. `git diff 12f30b7..19a4a09 -- server/src/auth.ts` has no change. Sprint 2 introduced more routes guarded by the same middleware but no 15-minute behavior.
 
@@ -63,8 +63,8 @@ Commit `90cf2da95ab90cff0dca8f70a85d1fe81596dfed` also changes one assertion in 
 
 - [x] Both members explicitly agreed to the L7-01 policy in Issue #71.
 - [x] L7-02 impact, SRS Q-09/NFR-03, Feature SDS/STS, System SDS and traceability drafted.
-- [ ] KwanchanokThungsuk reviews the documentation PR substantively, including boundary, 8-hour preservation, authorization, regression plan, traceability and Sprint 1 history.
-- [ ] Record actual review decision, date and PR evidence; resolve review findings.
-- [ ] Only after contract review, L7-03 adds a literal 15-minute RED test on the pre-change implementation; L7-04 changes production behavior and verifies GREEN/regressions.
+- [x] KwanchanokThungsuk substantively reviewed the boundary, 8-hour preservation, authorization, regression plan, traceability and Sprint 1 history on PR #85; requested changes were resolved.
+- [x] Final decision APPROVED at `52d908ca4947a231b0f9989eaa835f31754e98e6`; PR #85 merged as `56ec6b885b1c13f1f423c2d22972817c28d5749f`.
+- [x] L7-03 RED, L7-04 GREEN and L7-05 regression/integration were subsequently completed and reviewed through PRs #86–#88; see their execution records. The accepted AC/STS definitions were not changed by this status update.
 
-No review approval or implementation result is asserted by this draft.
+The release PR into `main` and deployment remain under L7-06 / Issue #76.
