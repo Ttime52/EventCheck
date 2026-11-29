@@ -1,0 +1,52 @@
+EventCheck L7-06 — pre-release OCI image manifest evidence
+Source: owner-executed Google Cloud Shell commands and output supplied to Codex.
+Observation date: 2026-11-29. This evidence is owner-executed; Codex did not run
+the Cloud Shell commands or access Artifact Registry.
+
+Evidence 1 — Artifact Registry commit tag
+
+Command:
+gcloud artifacts docker images describe \
+  asia-southeast1-docker.pkg.dev/cpe334-th-008/eventcheck/eventcheck:19a4a0921985ff4378e08fbeca245fd274dd3798 \
+  --project=cpe334-th-008
+
+Actual output:
+image_summary:
+  digest: sha256:377096eb31585d8b211bdf273c59fff929c767a390959213dde894d210ca162d
+  fully_qualified_digest: asia-southeast1-docker.pkg.dev/cpe334-th-008/eventcheck/eventcheck@sha256:377096eb31585d8b211bdf273c59fff929c767a390959213dde894d210ca162d
+  registry: asia-southeast1-docker.pkg.dev
+  repository: eventcheck
+  slsa_build_level: unknown
+
+Evidence 2 — OCI manifest inspection
+
+Command:
+date -u
+
+docker --config "$TEMP_DOCKER_CONFIG" \
+  buildx imagetools inspect \
+  asia-southeast1-docker.pkg.dev/cpe334-th-008/eventcheck/eventcheck@sha256:377096eb31585d8b211bdf273c59fff929c767a390959213dde894d210ca162d
+
+Actual output:
+Sun Nov 29 06:58:08 AM UTC 2026
+Name:      asia-southeast1-docker.pkg.dev/cpe334-th-008/eventcheck/eventcheck@sha256:377096eb31585d8b211bdf273c59fff929c767a390959213dde894d210ca162d
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:377096eb31585d8b211bdf273c59fff929c767a390959213dde894d210ca162d
+
+Manifests:
+  Name:        asia-southeast1-docker.pkg.dev/cpe334-th-008/eventcheck/eventcheck@sha256:84ba17ce34edcd6184d941caaec67de60c40b18fc0ddc65bbd0b0114e9990742
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+
+  Name:        asia-southeast1-docker.pkg.dev/cpe334-th-008/eventcheck/eventcheck@sha256:4580a82926aba6da85cfb3282be26ce0293dbb681fb9960ac5b7e59fd30ea187
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations:
+    vnd.docker.reference.digest: sha256:84ba17ce34edcd6184d941caaec67de60c40b18fc0ddc65bbd0b0114e9990742
+    vnd.docker.reference.type:   attestation-manifest
+
+After inspection, the owner reports logging out of Docker and removing the
+temporary Docker authentication configuration. No credentials, access tokens,
+OAuth verification codes, cookies, or secret payloads are included. The
+attestation descriptor is recorded as listed; no cryptographic signature or
+provenance verification is claimed.

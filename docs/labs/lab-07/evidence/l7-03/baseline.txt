@@ -1,0 +1,21 @@
+Issue #73 — baseline
+Started: 2026-11-29 01:07:19 Asia/Bangkok
+HEAD: 56ec6b885b1c13f1f423c2d22972817c28d5749f + uncommitted test/evidence files
+Command: npm run test --workspace server -- src/auth.integration.test.ts --no-file-parallelism
+Exit: 0
+Guard: 127.0.0.1:5433/eventcheck_test?schema=public; database/schema confirmed read-only
+Config source: existing isolated E2E configuration when shell DATABASE_URL unset; no credentials printed
+
+
+> test
+> vitest run src/auth.integration.test.ts --no-file-parallelism
+
+
+ RUN  v3.2.7 /Users/dinoden/EventCheck/server
+
+ ✓ src/auth.integration.test.ts (7 tests) 623ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:07:19
+   Duration  918ms (transform 85ms, setup 0ms, collect 177ms, tests 623ms, environment 0ms, prepare 38ms)

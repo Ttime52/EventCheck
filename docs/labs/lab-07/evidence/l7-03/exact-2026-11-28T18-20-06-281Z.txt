@@ -1,0 +1,79 @@
+Issue #73 — exact
+Started: 2026-11-29 01:20:06 Asia/Bangkok
+HEAD: 56ec6b885b1c13f1f423c2d22972817c28d5749f
+Working-tree status at launch:
+?? docs/labs/lab-07/evidence/
+?? docs/labs/lab-07/l7-03-red-test-evidence.md
+?? server/scripts/l7-03-red-check.mjs
+?? server/src/l7-auth.integration.test.ts
+Test source SHA-256: bc92d295f39c2032903294c49504462d459be3d79904614fcb68c0379a33db86
+Production authentication source SHA-256: 1fd92dd7b5f3c7ad6f19ad56c42fc5d18044c0c6ad0c97541dee74b6b1a5a486
+Command argv: ["npm","run","test","--workspace","server","--","src/l7-auth.integration.test.ts","--no-file-parallelism","-t","TEST-L7-01-02"]
+Outcome: EXIT 1
+Exit code: 1
+Signal: none
+Process error: none
+Timed out: no
+Database config source: E2E_DATABASE_URL loaded from .env
+Guard: 127.0.0.1:5433/eventcheck_test?schema=public; connected database/schema verified read-only before test execution
+No credential values recorded.
+
+
+> test
+> vitest run src/l7-auth.integration.test.ts --no-file-parallelism -t TEST-L7-01-02
+
+
+ RUN  v3.2.7 /Users/dinoden/EventCheck/server
+
+ ❯ src/l7-auth.integration.test.ts (12 tests | 2 failed | 10 skipped) 128ms
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-01: both roles authenticate at 14m59.999s and refresh persisted activity
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 0 36ms
+     → expected 200 to be 401 // Object.is equality
+   × Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 1 8ms
+     → expected 200 to be 401 // Object.is equality
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-03: 15m00.001s rejects an otherwise eligible registration without writes
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-04: real login and activity at 14m/28m refresh only the idle timestamp
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-05: exact 8-hour absolute expiry wins over recent activity; fresh login works
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-06: public reads, both roles and owner restrictions preserve authorization
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-07: logout invalidates, clears cookie and rejects old-cookie replay
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects registration with independent valid-route controls
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects cancellation with independent valid-route controls
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects attendance with independent valid-route controls
+   ↓ Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-08: exact cutoff protects summary with independent valid-route controls
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 skipped (12)
+   Start at  01:20:06
+   Duration  593ms (transform 144ms, setup 0ms, collect 318ms, tests 128ms, environment 0ms, prepare 46ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 0
+ FAIL  src/l7-auth.integration.test.ts > Lab 7 approved prospective session policy — isolated PostgreSQL > TEST-L7-01-02: exact literal 15-minute cutoff rejects role fixture 1
+AssertionError: expected 200 to be 401 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 401[39m
+[31m+ 200[39m
+
+ ❯ denied src/l7-auth.integration.test.ts:54:25
+     52| }
+     53| async function denied(result: request.Response, original: Awaited<Retu…
+     54|   expect(result.status).toBe(401); // First RED assertion: never deriv…
+       |                         ^
+     55|   expect(result.body).toEqual({ error: { code: "UNAUTHENTICATED", mess…
+     56|   expect([result.headers["set-cookie"]].flat().some(value => /^eventch…
+ ❯ src/l7-auth.integration.test.ts:105:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+npm error Lifecycle script `test` failed with error:
+npm error code 1
+npm error path /Users/dinoden/EventCheck/server
+npm error workspace @eventcheck/server
+npm error location /Users/dinoden/EventCheck/server
+npm error command failed
+npm error command sh -c vitest run src/l7-auth.integration.test.ts --no-file-parallelism -t TEST-L7-01-02
