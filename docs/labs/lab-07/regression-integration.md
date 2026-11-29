@@ -8,8 +8,8 @@
 - Node.js v25.8.0; PostgreSQL 16.16; Playwright 1.65.0. CI uses Node.js 24 and PostgreSQL 16 Alpine.
 - Database: `eventcheck_test/public` at `127.0.0.1:5433`, verified by read-only query. Prisma reported all seven migrations applied. The development database on port 5432 was not used.
 - `server/src/auth.ts` retains the 15-minute idle limit and independent 8-hour absolute lifetime.
-- CI workflow: `.github/workflows/ci-docker.yml`, job `test-and-docker`. It starts PostgreSQL with a health check, runs migrations and seed, then invokes the guarded integration runner. No L7-05 CI run was observed; run ID and URL are unavailable.
-- Tracking Issue: [#75](https://github.com/Ttime52/EventCheck/issues/75). PR and staging merge are pending.
+- CI workflow: `.github/workflows/ci-docker.yml`, job `test-and-docker`. It starts PostgreSQL with a health check, runs migrations and seed, then invokes the guarded integration runner. [CI run 46229329347](https://github.com/Ttime52/EventCheck/actions/runs/46229329347) passed on PR head `756f3b28af5595716c352bf5a7fd334237db4519`; see the [sanitized CI summary](evidence/l7-05/ci-run-46229329347.md).
+- Tracking Issue: [#75](https://github.com/Ttime52/EventCheck/issues/75). [PR #88](https://github.com/Ttime52/EventCheck/pull/88) targets `sprint-2-staging`. Review and staging merge are pending.
 
 ## Execution record
 
@@ -52,4 +52,4 @@ The PostgreSQL runner also passed 4/4 production provisioning integration tests 
 
 ## CI and staging integration
 
-Local inspection confirms the CI PostgreSQL step invokes the updated runner. Actual CI execution, run URL and ID, peer review, PR, staging merge SHA, and post-merge verification have **not** occurred. They cannot be inferred from local results. No main merge or deployment was performed.
+CI run `46229329347` succeeded on PR #88. The job log confirms PostgreSQL identity and schema, 7 applied migrations, Lab 7 12/12, all PostgreSQL integration 102/102, frontend 37/37, backend unit 64/64 with 102 database tests skipped in that separate default command, E2E 30/30, and Docker build success. The required Lab 7 tests were not skipped in the PostgreSQL step. Peer review is requested from KwanchanokThungsuk but no review decision has been received. Staging merge SHA and post-merge verification are pending. No main merge or deployment was performed.
