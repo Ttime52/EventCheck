@@ -5,7 +5,7 @@ import { safeUser } from "./security.js";
 
 export const prisma = new PrismaClient();
 export const SESSION_COOKIE = "eventcheck_session";
-const IDLE_MS = 30 * 60 * 1000;
+const IDLE_MS = 15 * 60 * 1000;
 const ABSOLUTE_MS = 8 * 60 * 60 * 1000;
 
 export type AuthenticatedRequest = Request & { user?: { id: string; displayName: string; role: Role }; sessionId?: string };

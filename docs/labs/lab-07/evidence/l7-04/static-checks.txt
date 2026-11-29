@@ -1,0 +1,13 @@
+Owner-executed on macOS — 29 November 2026, approximately 11:17 ICT.
+npm run typecheck — PASS, exit 0 (server and client).
+node --check server/scripts/l7-03-red-check.mjs — PASS, exit 0.
+git diff --check — PASS, exit 0.
+Exact-boundary run — 2/2 PASS, exit 0; see exact-2026-11-29T04-17-11-359Z.txt.
+Complete Lab 7 suite — 12/12 PASS, 0 failed, 0 skipped, exit 0; see suite-2026-11-29T04-17-24-685Z.txt.
+Preserved-behavior subset — 5/5 PASS, exit 0; see preserved-2026-11-29T04-17-31-273Z.txt.
+F-01 authentication regression — 7/7 PASS, exit 0; see baseline-2026-11-29T04-17-36-916Z.txt.
+Database target recorded by each test log: 127.0.0.1:5433/eventcheck_test?schema=public; connected database/schema identity checked read-only.
+Configuration source recorded by each test log: E2E_DATABASE_URL loaded from .env.
+Test-source SHA-256: bc92d295f39c2032903294c49504462d459be3d79904614fcb68c0379a33db86.
+Post-change authentication SHA-256: 81cc10fda6d5cd52d4d371896232bef7ea5df9295cc37443f63f6a4dbfe97231.
+No post-run live database cleanup query is included in the supplied evidence.
