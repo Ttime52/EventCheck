@@ -1,0 +1,55 @@
+# L7-05 regression and integration evidence
+
+## Baseline and environment
+
+- Final local verification: 2026-11-29, approximately 12:26–12:28 Asia/Bangkok.
+- Branch: `feature/l7-05-regression-integration`.
+- Baseline SHA: `46c59e97e52aac0526343dfcbe6ec38e0cb15e5d`, the local history's PR #87 staging merge. That history also includes PR #85 and #86 merges. Tested code SHA: `05f3ae4e9aba33571f8a2e07ea77870a00bd2edd` (L7-05 runner commit). Evidence documents and console logs were added afterward; they do not change the tested code.
+- Node.js v25.8.0; PostgreSQL 16.16; Playwright 1.65.0. CI uses Node.js 24 and PostgreSQL 16 Alpine.
+- Database: `eventcheck_test/public` at `127.0.0.1:5433`, verified by read-only query. Prisma reported all seven migrations applied. The development database on port 5432 was not used.
+- `server/src/auth.ts` retains the 15-minute idle limit and independent 8-hour absolute lifetime.
+- CI workflow: `.github/workflows/ci-docker.yml`, job `test-and-docker`. It starts PostgreSQL with a health check, runs migrations and seed, then invokes the guarded integration runner. No L7-05 CI run was observed; run ID and URL are unavailable.
+- Tracking Issue: [#75](https://github.com/Ttime52/EventCheck/issues/75). PR and staging merge are pending.
+
+## Execution record
+
+All results below are **local**, on code commit `05f3ae4e9aba33571f8a2e07ea77870a00bd2edd`. Full output: [PostgreSQL integration](evidence/l7-05/postgres-integration.txt) and [E2E](evidence/l7-05/e2e.txt).
+
+| Evidence | Suite | Command | Passed | Failed | Skipped | Result |
+|---|---|---|---:|---:|---:|---|
+| L7-05-01 | Backend typecheck | `npm.cmd run typecheck --workspace=server` | 1 check | 0 | 0 | Passed |
+| L7-05-02 | Backend default Vitest | `npm.cmd test --workspace=server -- --run` | 64 | 0 | 102 | Unit tests passed; database suites skipped by default command |
+| L7-05-03 | Frontend Vitest | `npm.cmd test --workspace=client -- --run` | 37 | 0 | 0 | Passed |
+| L7-05-04 | PostgreSQL integration | `npm.cmd run test:integration --workspace=server` with isolated `DATABASE_URL` | 102 | 0 | 0 | Passed, including restart verification |
+| L7-05-05 | Full Playwright E2E | `npm.cmd run test:e2e` | 30 | 0 | 0 | Passed |
+| L7-05-06 | Missing database configuration guard | `npm.cmd run test:integration --workspace=server` with `DATABASE_URL` unset | 0 | 0 tests executed | 0 | Correctly failed with exit code 2 before tests; [output](evidence/l7-05/missing-database-config.txt) |
+
+The runner now includes `src/l7-auth.integration.test.ts`, prints verbose test names, and verifies database identity before launching suites. Missing or unavailable test database configuration exits nonzero. The initial failed attempts were superseded by successful full reruns after port 5433 became available. No test assertion or production authentication logic changed.
+
+## Regression matrix
+
+Backend rows use L7-05-04. Browser rows use L7-05-05 where a relevant E2E test exists.
+
+| Feature | Test files | Authentication-dependent behavior verified | Actual result | Evidence |
+|---|---|---|---|---|
+| F-01 | `auth.integration.test.ts`, `l7-auth.integration.test.ts`, `e2e/f01-auth.spec.ts` | Both roles, server identity, logout/replay, exact 15-minute cutoff, refresh, independent 8-hour cutoff, protected routes | 7/7 existing and 12/12 Lab 7 integration passed; E2E passed | 04, 05 |
+| F-02 | `events.integration.test.ts`, `e2e/f02-event-publishing.spec.ts` | Publishing, ownership, participant denial, expired Organizer session | 7/7 integration passed; E2E passed | 04, 05 |
+| F-03 | `public-events.integration.test.ts`, `registration.integration.test.ts`, `e2e/f03-registration.spec.ts` | Public discovery, registration, duplicates, My Registrations | 5/5 and 11/11 integration passed; E2E passed | 04, 05 |
+| F-04 | `organizer-registrations.integration.test.ts`, `e2e/f04-organizer-registrations.spec.ts` | Organizer list, ownership and role restrictions | 7/7 integration passed; E2E passed | 04, 05 |
+| F-05 | `f05.integration.test.ts`, `e2e/f05-capacity-deadline.spec.ts` | Owner capacity/deadline, closed registration | 13/13 integration passed; E2E passed | 04, 05 |
+| F-06 | `f06.integration.test.ts`, `e2e/f06-registration-cancellation.spec.ts` | Cancellation, re-registration, ownership and history | 16/16 integration passed; E2E passed | 04, 05 |
+| F-07 | `f07.integration.test.ts`, `e2e/f07-check-in.spec.ts`, `e2e/f06-registration-cancellation.spec.ts` | Check-in role, eligibility, attendance visibility and persistence | 17/17 integration passed; E2E passed | 04, 05 |
+| F-08 | `f08.integration.test.ts` | Organizer Event Summary session, role, ownership and read-only denials | 3/3 integration passed; no dedicated F-08 E2E test identified | 04 |
+
+The PostgreSQL runner also passed 4/4 production provisioning integration tests and the F-06 restart check. They are included in its 102-test total.
+
+## Failure and defect record
+
+| ID | Feature | Expected | Initial observation | Root cause | Outcome |
+|---|---|---|---|---|---|
+| L7-05-F01 | Database-backed suites | Test database reachable | `ECONNREFUSED` at port 5433 | No listener answered on the required isolated port at the time; why it subsequently started is not known | Port 5433 later became available; full integration and E2E reruns passed |
+| Historical F-02 | Expired Organizer E2E | Expiration message on login | Earlier strict locator collision | Generic status locator matched two elements | Current test targets `.login-card > [role="status"]`, retains the message assertion, and passed in L7-05-05 |
+
+## CI and staging integration
+
+Local inspection confirms the CI PostgreSQL step invokes the updated runner. Actual CI execution, run URL and ID, peer review, PR, staging merge SHA, and post-merge verification have **not** occurred. They cannot be inferred from local results. No main merge or deployment was performed.
