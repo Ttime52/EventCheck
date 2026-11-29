@@ -43,6 +43,21 @@ Backend rows use L7-05-04. Browser rows use L7-05-05 where a relevant E2E test e
 
 The PostgreSQL runner also passed 4/4 production provisioning integration tests and the F-06 restart check. They are included in its 102-test total.
 
+### AC and test traceability for the regression matrix
+
+The AC ranges below identify relevant contract criteria, not a claim that every criterion has complete UI coverage. Verification methods distinguish real PostgreSQL API assertions from browser workflows. F-08 AC remain draft and have partial coverage as noted in the Sprint 3 contract.
+
+| Feature | Relevant AC IDs | Specific executed test IDs | Verification method |
+|---|---|---|---|
+| F-01 | AC-F01-01–08, AC-F01-10–12; L7-01 approved idle criterion | TEST-F01-01–08, TEST-F01-10/11, TEST-L7-01-01–08 | Isolated PostgreSQL API requests with controlled clock; Playwright login, identity, logout and expired-session flows |
+| F-02 | AC-F02-01–08 | TEST-F02-02–10, TEST-F02-12/13/14 | PostgreSQL event API ownership and validation assertions; Playwright publishing and expiration-message workflow |
+| F-03 | AC-F03-01–12 | TEST-F03-01/02/04–12, TEST-F03-16/19/20 | Public and authenticated API assertions against PostgreSQL; Playwright discovery, registration and My Registrations |
+| F-04 | AC-F04-01–10 | TEST-F04-01–10 | PostgreSQL owner-scoped registration reads and denials; Playwright Organizer/Participant persisted registration workflow |
+| F-05 | AC-F05-01–12 | TEST-F05-01–12 | PostgreSQL capacity/deadline boundary, concurrency and rollback checks; Playwright settings and closed-registration flows |
+| F-06 | AC-F06-01–13 | TEST-F06-01–15, TEST-I15-02 | PostgreSQL cancellation, re-registration, ownership, locking and restart checks; Playwright lifecycle workflow |
+| F-07 | AC-F07-01–12 | TEST-F07-01–12, TEST-I15-01 | PostgreSQL check-in window, role, ownership and attendance assertions; Playwright check-in and attendance flows |
+| F-08 | Draft AC-F08-01–06 | TEST-F08-01/02/04/05 | PostgreSQL Organizer Event Summary totals, rate, session, role and ownership assertions; dedicated F-08 browser coverage remains a gap |
+
 ## Failure and defect record
 
 | ID | Feature | Expected | Initial observation | Root cause | Outcome |
