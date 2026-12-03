@@ -173,6 +173,49 @@ describe("F-02 organizer event publishing UI", () => {
     expect(screen.queryByText("University Workshop", { selector: "h3" })).not.toBeInTheDocument();
   });
 
+  it("TEST-F02-03/04/05: shows date validation beside the date field returned by the API", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock
+      .mockImplementationOnce(() => response({ data: { user: organizer } }))
+      .mockImplementationOnce(() => response({ data: { events: [] } }))
+      .mockImplementationOnce(() => response({ error: { code: "VALIDATION_ERROR", message: "Event details are invalid", details: [{ field: "endAt", message: "endAt must be later than startAt" }] } }, false, 422));
+
+    render(<App />);
+    const form = await screen.findByRole("form", { name: "Create and publish event" });
+    fireEvent.input(screen.getByLabelText("Title"), { target: { value: "University Workshop" } });
+    fireEvent.input(screen.getByLabelText("Description"), { target: { value: "A persisted workshop." } });
+    fireEvent.input(screen.getByLabelText("Location"), { target: { value: "Engineering Building 1" } });
+    fireEvent.change(screen.getByLabelText(/Start date and time/), { target: { value: "2026-11-20T12:00" } });
+    fireEvent.change(screen.getByLabelText(/End date and time/), { target: { value: "2026-11-20T09:00" } });
+    fireEvent.input(screen.getByLabelText("Capacity (positive integer)"), { target: { value: "25" } });
+    fireEvent.submit(form);
+
+    expect(await screen.findByText("endAt must be later than startAt")).toBeInTheDocument();
+    expect(screen.getByLabelText(/End date and time/)).toHaveAttribute("aria-invalid", "true");
+    expect(within(form).getByRole("status")).toHaveTextContent("Event details are invalid");
+  });
+
+  it("explains an origin rejection instead of showing the generic Request denied message", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock
+      .mockImplementationOnce(() => response({ data: { user: organizer } }))
+      .mockImplementationOnce(() => response({ data: { events: [] } }))
+      .mockImplementationOnce(() => response({ error: { code: "CSRF_REJECTED", message: "Request denied" } }, false, 403));
+
+    render(<App />);
+    const form = await screen.findByRole("form", { name: "Create and publish event" });
+    fireEvent.input(screen.getByLabelText("Title"), { target: { value: "University Workshop" } });
+    fireEvent.input(screen.getByLabelText("Description"), { target: { value: "A persisted workshop." } });
+    fireEvent.input(screen.getByLabelText("Location"), { target: { value: "Engineering Building 1" } });
+    fireEvent.change(screen.getByLabelText(/Start date and time/), { target: { value: "2026-11-20T09:00" } });
+    fireEvent.change(screen.getByLabelText(/End date and time/), { target: { value: "2026-11-20T12:00" } });
+    fireEvent.input(screen.getByLabelText("Capacity (positive integer)"), { target: { value: "25" } });
+    fireEvent.submit(form);
+
+    expect(await within(form).findByRole("status")).toHaveTextContent("page and API origins do not match");
+    expect(within(form).getByRole("status")).not.toHaveTextContent("Request denied");
+  });
+
   it("TEST-F02-09/14: loads the selected owned event detail from the API", async () => {
     const fetchMock = vi.mocked(fetch);
     fetchMock

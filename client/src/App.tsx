@@ -89,7 +89,11 @@ function validationDetails(body: unknown) {
 }
 
 function errorMessage(body: unknown, fallback: string) {
-  const message = (body as { error?: { message?: unknown } } | null)?.error?.message;
+  const error = (body as { error?: { code?: unknown; message?: unknown } } | null)?.error;
+  if (error?.code === "CSRF_REJECTED") {
+    return "This request was blocked because the page and API origins do not match. In local development, open http://localhost:5173; otherwise reload the app from its configured address.";
+  }
+  const message = error?.message;
   return typeof message === "string" ? message : fallback;
 }
 
@@ -934,7 +938,7 @@ export function App() {
                 {organizerTab === "create" && <p className="section-intro">Publish a University Event with a positive capacity. Times are entered in Asia/Bangkok (UTC+7).</p>}
               </div>
             </div>
-            <div className={`event-layout${organizerTab === "events" ? " single-pane" : ""}`}>
+            <div className="event-layout single-pane">
               {organizerTab === "create" && <form className="event-form" aria-label="Create and publish event" onChange={updateEventValidation} onSubmit={publishEvent}>
                 <label htmlFor="event-title">
                   Title
