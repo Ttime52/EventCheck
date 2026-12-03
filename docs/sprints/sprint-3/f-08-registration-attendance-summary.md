@@ -2,12 +2,12 @@
 
 **Issue:** 18 - Sprint 3 F-08 Registration and Attendance Summaries<br>
 **Feature ID:** F-08<br>
-**Contract version:** 0.5<br>
-**Status:** Draft - D-10/BR-18 approved; backend checkpoint slice implemented; peer review and full feature acceptance pending<br>
-**Revision date:** 2026-11-27<br>
+**Contract version:** 0.6<br>
+**Status:** Draft - D-10/BR-18 approved; summary UI implemented and component-tested in FD-01; peer review, database/browser verification, and full feature acceptance pending<br>
+**Revision date:** 2026-12-03<br>
 **Author:** Issue 18 contributor (individual name not recorded)<br>
 **Reviewer:** Student 1 (requested by Issue 18); requestor review comments received 2026-11-27, formal disposition pending<br>
-**Feature branch:** feature/f08-registration-attendance-summary<br>
+**Original feature branch:** feature/f08-registration-attendance-summary<br>
 **Baseline:** origin/sprint-2-staging at 21669b9b902967219724d8a62d29574f3ff0c987
 **Target completion:** 2026-12-13
 
@@ -15,7 +15,7 @@
 
 F-08 specifies aggregate registration and attendance summaries for the Organizer who owns an Event. This is the only new feature allocated to Sprint 3. F-01 to F-07 remain in Sprint 3 for integration, regression, and defect correction only. This conclusion is supported by the Feature Inventory and SRS Sprint 3 allocation; the complete scope audit and cross-cutting responsibility map are in [F-08 progress and Sprint 3 remaining work](remaining-work.md).
 
-Contract v0.1 was committed before F-08 source/test implementation at `5c8ca563fea5b9a9f87a785de7dde875990838dd`; it includes the Feature-Level SDS, API/UI/data proposals, numbered AC, STS, DoD, scope inventory, and traceability. No independent peer-review record was present at that point. Version 0.2 recorded the user's 2026-11-27 checkpoint instruction to implement and verify a bounded database-backed API slice. The requestor subsequently approved the proposed D-10/BR-18 rules on 2026-11-27; version 0.5 records that decision and leaves peer review, feature acceptance, and release evidence separate.
+Contract v0.1 was committed before F-08 source/test implementation at `5c8ca563fea5b9a9f87a785de7dde875990838dd`; it includes the Feature-Level SDS, API/UI/data proposals, numbered AC, STS, DoD, scope inventory, and traceability. No independent peer-review record was present at that point. Version 0.2 recorded the user's 2026-11-27 checkpoint instruction to implement and verify a bounded database-backed API slice. The requestor approved the proposed D-10/BR-18 rules on 2026-11-27. Version 0.6 records FD-01's summary UI completion and current test limits while leaving peer review, feature acceptance, and release evidence separate.
 
 The F-05, F-06, and F-07 contracts are accepted and their code is staging-integrated. The repository does not record formal Sprint 2 release acceptance or a release tag. The Sprint 3 plan lists an integrated Sprint 2 release as a prerequisite; the team must record how that prerequisite is satisfied before F-08 work is accepted for release integration.
 
@@ -23,7 +23,7 @@ The F-05, F-06, and F-07 contracts are accepted and their code is staging-integr
 
 **Process status:** The contract content was prepared and committed before source/test implementation, but independent peer review did not occur before implementation. This leaves the DoD review-before-implementation item unmet; the later user instruction authorized only the checkpoint API slice. The requestor reviewed the implementation, contract, tests, and documentation on 2026-11-27; formal review disposition remains pending before PR approval, merge, or feature acceptance.
 
-The checked-in GitHub Actions workflow runs PR checks for sprint-1-staging, sprint-2-staging, and main. No sprint-3-staging branch or CI target is present. PR #64 is open; confirm its base and the Sprint 2 dependency disposition before merge. Do not infer the target from the feature branch baseline.
+The checked-in GitHub Actions workflow runs PR checks for sprint-1-staging, sprint-2-staging, and main; it has no sprint-3-staging CI target. A local `sprint-3-staging` ref existed at the FD-01 starting baseline, contrary to the earlier checkpoint note, but no remote branch/base could be confirmed. The historic checkpoint notes below refer to the state recorded on 2026-11-27. Current GitHub issue/PR status could not be refreshed in the FD-01 environment. Confirm the team-approved target and Sprint 2 dependency disposition before integration; do not infer either from a local ref.
 
 ## 2. Scope and exclusions
 
@@ -68,7 +68,7 @@ The Group Work Specification says the feature contract must precede implementati
 | F-07 | GET /api/v1/organizer/events/{eventId}/attendance is owner-scoped. Attendance has a unique Registration association; valid rows are tied to the Event and Participant by composite references. |
 | Persistence | PostgreSQL and Prisma are already used. No F-08 schema or migration is proposed. |
 | Sprint 2 release | F-05 to F-07 are integrated to sprint-2-staging. Formal release acceptance and a release tag are not recorded. |
-| Sprint 3 PR target | No sprint-3-staging branch exists and the current CI workflow has no such target. Team confirmation is required before opening an integration PR. |
+| Sprint 3 PR target | A local `sprint-3-staging` ref existed at FD-01 start, but the PR CI workflow has no sprint-3-staging target. Remote branch and PR base could not be refreshed. Team confirmation is required before integration. |
 
 ## 5. Feature-Level SDS
 
@@ -146,7 +146,7 @@ The current global error middleware uses HTTP 500 for unexpected failures. GET i
 
 ## 8. UI specification
 
-Extend OrganizerRegistrationsView in client/src/App.tsx, using the existing Event Management/Registration Management patterns.
+Extend OrganizerRegistrationsView in client/src/App.tsx, using the existing Event Management/Registration Management patterns. FD-01 implemented the requirements below in commit `e1cb13dae57bc20bd2547624d4f898e2d6428843` on `feat/f08-registration-summary`; current component evidence and remaining limits are in [FD-01 completion](fd-01-completion.md).
 
 - Show Capacity, Active Registrations, Cancelled Registrations, Remaining Seats, Checked In, Not Checked In, and Attendance Rate.
 - Keep Active Registrations and Registration History as separate lists. Do not merge cancelled history into current attendee rows.
@@ -277,7 +277,7 @@ The Feature Inventory lists F-08 as the only Sprint 3 feature. The SRS Sprint 3 
 - A reviewer-approved feature PR is integrated only after the team confirms the Sprint 3 PR base and the Sprint 2 release dependency. No author self-approval or merge is claimed.
 - Evidence includes test commands/results, tested commit SHA, API response or actual screenshot when available, unresolved gaps, owners, and dates no later than 2026-12-13.
 
-**Checkpoint DoD status:** The database-backed API, unit/integration evidence, typecheck, build, and schema validation listed in Section 16 passed on tested source commit `25664f8`. Independent review, approved policy, UI/accessibility work, lifecycle refresh E2E, concurrency-specific test, final candidate verification, PR integration, and release evidence remain open; therefore F-08 is not Done.
+**2026-11-27 checkpoint DoD status (historical):** The database-backed API, unit/integration evidence, typecheck, build, and schema validation listed in Section 16 passed on tested source commit `25664f8`. At that checkpoint, policy and UI work were still open. The current FD-01 status is recorded below; independent review, lifecycle E2E, concurrency test, final candidate verification, integration, and release evidence remain open, so F-08 is not Done.
 
 ## 14. Risks, open dependencies, and approval checklist
 
@@ -287,11 +287,11 @@ The Feature Inventory lists F-08 as the only Sprint 3 feature. The SRS Sprint 3 
 | DEC-F08-02 / BR-18 | Accepted 2026-11-27 | Cancelled record counts; active-only capacity and attendance calculations; one-decimal rate; API null/UI N/A at zero active; consistent committed snapshot; owning-Organizer visibility. Approved by the requestor; recorded in the SRS revision history. | Recorded |
 | REVIEW-F08-01 | Pending | Student 1 reviews the full contract and test design; record reviewer findings and dispositions. | Student 1; 2026-11-28 |
 | DEP-F08-01 | Pending | Record formal Sprint 2 release acceptance or a team-approved decision on the Sprint 3 dependency. | Release owners; 2026-11-29 |
-| DEP-F08-02 | Pending | Identify the Sprint 3 staging/PR target and CI coverage. No sprint-3-staging branch exists in the inspected refs. | Team; 2026-11-29 |
+| DEP-F08-02 | Pending | Confirm the team-approved integration target and its CI coverage. A local `sprint-3-staging` ref existed at FD-01 start, but the PR workflow has no matching CI target and remote base was not verified. | Team; before integration |
 | DEC-SR06-01 / D-12 | Proposed | Confirm or revise the NFR-07 target before using it as a pass/fail threshold. | Team; before measurement, target 2026-12-08 |
 | RISK-F08-01 | Open | Separate F-08 data correctness from data-retention duration: Q-10 applies only to synthetic project/assessment data; production policy remains separate. | Team; before any production use |
 
-Full-feature acceptance and release integration remain gated until REVIEW-F08-01, DEP-F08-01, and DEP-F08-02 have recorded dispositions and the remaining F-08 implementation and verification are complete. The limited API implementation does not close those gates.
+Full-feature acceptance and release integration remain gated until REVIEW-F08-01, DEP-F08-01, and DEP-F08-02 have recorded dispositions and the remaining F-08 verification is complete. FD-01 completed the summary UI but does not close those gates.
 
 ## 15. Version and decision history
 
@@ -302,8 +302,9 @@ Full-feature acceptance and release integration remain gated until REVIEW-F08-01
 | 0.3 | 2026-11-27 | Draft - API slice implemented and locally verified; peer review, policy acceptance, and release integration pending | Added the actual `/summary` API, pure calculation helper, unit and isolated PostgreSQL tests, and server integration-runner coverage. Recorded executed commands, results, partial AC evidence, and remaining work in Section 16. D-10/BR-18, the contract, and the full feature remain unaccepted. |
 | 0.4 | 2026-11-27 | Draft - tested source identity recorded; peer review, policy acceptance, and release integration pending | Recorded tested source commit `25664f864a5b70a2d6fc1675c0c663a61a0d80bd`, updated AC verification statuses against the draft criteria, and retained all unrun/gated work explicitly. No policy or feature acceptance is inferred. |
 | 0.5 | 2026-11-27 | Draft - D-10/BR-18 approved; review disposition and full feature acceptance pending | Recorded the requestor's approval of the D-10/BR-18 proposal, including lifecycle/no-export scope, cancelled-record and active-only calculations, one-decimal rate, zero-active API null/UI N/A, consistent committed snapshot, and owner authorization. Recorded the requestor's review of the implementation, contract, tests, and documentation. Updated linked status records. No F-08 contract, feature, or release acceptance is inferred. |
+| 0.6 | 2026-12-03 | Draft - FD-01 summary UI implemented; peer review, database/browser verification, and full feature acceptance pending | Integrated Organizer summary metrics with the existing summary API; added loading/error/retry/refresh, N/A rate, session-expiry handling, and post-check-in refresh. Recorded RED/GREEN and verification limits in [FD-01 completion](fd-01-completion.md). D-10/BR-18 remain accepted policy; AC/STS and contract remain draft. No PR was opened and no remote integration/release is claimed. |
 
-## 16. Checkpoint implementation and execution record
+## 16. 2026-11-27 checkpoint implementation and execution record (historical)
 
 The following is a local implementation result on `feature/f08-registration-attendance-summary`, tested at source commit `25664f864a5b70a2d6fc1675c0c663a61a0d80bd`, based on pre-worktree baseline `5c8ca563fea5b9a9f87a785de7dde875990838dd`. PostgreSQL testing used a separate temporary PostgreSQL 18 cluster bound only to `127.0.0.1:5433`, a newly created `eventcheck_test` database, and the repository's seven existing Prisma migrations. It did not connect to the configured `eventcheck` database on port 5433 or the project PostgreSQL service on port 5432. No F-08 schema change or migration was added. The tests verify the now-approved calculation rules on the tested source revision; the contract and full feature remain unaccepted.
 
@@ -320,7 +321,7 @@ The following is a local implementation result on `feature/f08-registration-atte
 
 The new F-08 cases were also included in `npm.cmd run test:integration --workspace server` against the isolated PostgreSQL target. **Result: 90/90 PostgreSQL integration tests passed**, including the existing F-01 to F-07/server provisioning suites and F-08's 3 tests; the F-06 built-API restart verification passed. One F-07 controlled-failure case intentionally logs its injected error while its test passes. The integration command built the server before running suites. Additional commands passed: `npm.cmd run typecheck` (server and client), `npm.cmd run build` (server and client), and `npm.cmd run prisma:validate`.
 
-The first PostgreSQL fixture attempt failed before assertions because it attempted two simultaneous ACTIVE rows for the same Participant/Event, violating the existing partial unique index. The fixture was corrected to use a third Participant, preserving the accepted one-ACTIVE-row invariant; the rerun and full integration run passed. This was a fixture setup correction, not an application defect. No F-08 PR was submitted, no peer review was performed, no staging/release candidate was updated, and no merge or release is claimed.
+The first PostgreSQL fixture attempt failed before assertions because it attempted two simultaneous ACTIVE rows for the same Participant/Event, violating the existing partial unique index. The fixture was corrected to use a third Participant, preserving the accepted one-ACTIVE-row invariant; the rerun and full integration run passed. This was a fixture setup correction, not an application defect. This checkpoint record does not establish PR status; a separate local record refers to PR #64 and its historical CI run, but current remote status was not refreshed in FD-01. No staging/release candidate was updated in the checkpoint, and no merge or release is claimed.
 
 ### AC status at this checkpoint
 
@@ -332,6 +333,12 @@ The first PostgreSQL fixture attempt failed before assertions because it attempt
 | AC-F08-04 | PARTIAL, API result verified | TEST-F08-01/02/zero-active case verifies rate rounding and API null; UI N/A display remains unimplemented and untested. |
 | AC-F08-05 | VERIFIED for the tested API behavior; acceptance pending | TEST-F08-05 passes direct role/session/owner-concealment cases. Peer review and integrated UI path remain open. |
 | AC-F08-06 | VERIFIED against draft wording; acceptance pending | Meaningful database-backed workflow is implemented and TEST-F08-02 passes on source commit `25664f864a5b70a2d6fc1675c0c663a61a0d80bd`. The AC remains draft and unaccepted until review. |
+
+## 17. FD-01 implementation and current verification status
+
+FD-01 completed the summary UI integration at `e1cb13dae57bc20bd2547624d4f898e2d6428843`. The component uses the summary endpoint for all aggregate display values, retains separate registration/attendance requests for attendee rows and check-in controls, hides values while loading or after an error, supports retry and refresh, renders the approved zero-active `N/A`, and refreshes after check-in. The component suite covers those outcomes. The UI implementation did not modify the API or database schema.
+
+The current full root unit run passed, along with typecheck, build, and Prisma validation. Its server database integration cases were skipped. Earlier isolated PostgreSQL evidence at `25664f8` remains historical and was not rerun at the FD-01 commit. No F-08 browser lifecycle test or manual 1280px/390px viewport review was completed. See [FD-01 completion](fd-01-completion.md) for the gap matrix, RED/GREEN record, command results, and handoff. The feature remains unaccepted pending contract review, database/browser/concurrency coverage, integration target/dependency decisions, and release verification.
 
 ## References
 
