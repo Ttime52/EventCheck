@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App, toBangkokDateTimeLocal, toBangkokIso } from "./App";
 
@@ -299,6 +299,7 @@ describe("F-03 participant discovery UI", () => {
 
   it("F-06 UI journey: confirms cancellation, retains cancelled history, and offers re-registration", async () => {
     const participant = { id: "participant-1", displayName: "Participant", role: "PARTICIPANT" as const };
+    const futureEvent = { ...publicEvent, startAt: "2099-12-01T02:00:00.000Z", endAt: "2099-12-01T04:00:00.000Z" };
     const registeredAt = "2026-11-20T00:00:00.000Z";
     const cancelledAt = "2026-11-25T03:00:00.000Z";
     let cancelled = false;
@@ -309,15 +310,15 @@ describe("F-03 participant discovery UI", () => {
     fetchMock.mockImplementation((input, init) => {
       const url = String(input);
       if (url.endsWith("/me")) return response({ data: { user: participant } });
-      if (url.endsWith("/api/v1/events")) return response({ data: { events: [{ ...publicEvent, remainingPlaces: active ? 1 : 2 }] } });
+      if (url.endsWith("/api/v1/events")) return response({ data: { events: [{ ...futureEvent, remainingPlaces: active ? 1 : 2 }] } });
       if (url === "/api/v1/me/registrations/registration-1/cancel" && init?.method === "POST") {
         cancelled = true; active = false;
         return response({ data: { registration: { id: "registration-1", eventId: publicEvent.id, participantId: participant.id, status: "CANCELLED", registeredAt, cancelledAt } } });
       }
-      if (url === "/api/v1/events/event-1") return response({ data: { event: publicEvent } });
+      if (url === "/api/v1/events/event-1") return response({ data: { event: futureEvent } });
       if (url.endsWith("/attendance")) return response({ data: { attendance: null } });
-      if (url === "/api/v1/me/registrations/registration-1") return response({ data: { registration: { id: "registration-1", eventId: publicEvent.id, status: cancelled ? "CANCELLED" : "ACTIVE", registeredAt, cancelledAt: cancelled ? cancelledAt : null, event: publicEvent } } });
-      return response({ data: { registrations: cancelled ? [{ id: "registration-1", eventId: publicEvent.id, status: "CANCELLED", registeredAt, cancelledAt, event: publicEvent }] : [{ id: "registration-1", eventId: publicEvent.id, status: "ACTIVE", registeredAt, cancelledAt: null, event: publicEvent }] } });
+      if (url === "/api/v1/me/registrations/registration-1") return response({ data: { registration: { id: "registration-1", eventId: futureEvent.id, status: cancelled ? "CANCELLED" : "ACTIVE", registeredAt, cancelledAt: cancelled ? cancelledAt : null, event: futureEvent } } });
+      return response({ data: { registrations: cancelled ? [{ id: "registration-1", eventId: futureEvent.id, status: "CANCELLED", registeredAt, cancelledAt, event: futureEvent }] : [{ id: "registration-1", eventId: futureEvent.id, status: "ACTIVE", registeredAt, cancelledAt: null, event: futureEvent }] } });
     });
 
     render(<App />);
@@ -439,7 +440,20 @@ describe("F-04 Organizer registration management UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "View registrations" }));
   }
 
-  it("TEST-F07 metrics exclude cancelled history from active attendance", async () => {
+  const emptySummary = {
+    eventId: event.id,
+    capacity: event.capacity,
+    activeCount: 0,
+    cancelledCount: 0,
+    remainingSeats: event.capacity,
+    checkedInCount: 0,
+    notCheckedInCount: 0,
+    attendanceRate: null,
+  };
+  type TestSummary = Omit<typeof emptySummary, "attendanceRate"> & { attendanceRate: number | null };
+  const summaryResponse = (values: Partial<TestSummary> = {}) => response({ data: { summary: { ...emptySummary, ...values } } });
+
+  it("TEST-F08-06: displays backend summary values and explicitly refreshes the summary", async () => {
     const registrations = [
       { id: "active-1", participantId: "p1", participantDisplayName: "Active Participant", status: "ACTIVE", registeredAt: "2026-11-20T00:00:00.000Z", cancelledAt: null },
       { id: "cancelled-1", participantId: "p2", participantDisplayName: "Cancelled Participant", status: "CANCELLED", registeredAt: "2026-11-19T00:00:00.000Z", cancelledAt: "2026-11-21T00:00:00.000Z" },
@@ -451,25 +465,31 @@ describe("F-04 Organizer registration management UI", () => {
       if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [{ ...event, capacity: 5 }] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event: { ...event, capacity: 5 } } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/registrations`)) return response({ data: { registrations } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse({ capacity: 5, activeCount: 1, cancelledCount: 2, remainingSeats: 4, checkedInCount: 0, notCheckedInCount: 1, attendanceRate: 0 });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/attendance`)) return response({ data: { attendances: [] } });
       return response(null, false, 404);
     });
     render(<App />);
     await openRegistrationList();
-    await screen.findByText("Active registrations");
+    await screen.findByText("Attendance rate");
     const metrics = screen.getByLabelText("Attendance summary");
+    expect(within(metrics).getByText("Capacity").previousElementSibling).toHaveTextContent("5");
     expect(within(metrics).getByText("Active registrations").previousElementSibling).toHaveTextContent("1");
     expect(within(metrics).getByText("Cancelled registrations").previousElementSibling).toHaveTextContent("2");
     expect(within(metrics).getByText("Checked in").previousElementSibling).toHaveTextContent("0");
     expect(within(metrics).getByText("Not checked in").previousElementSibling).toHaveTextContent("1");
     expect(within(metrics).getByText("Remaining seats").previousElementSibling).toHaveTextContent("4");
-    expect(within(metrics).getByText("Total registration records").previousElementSibling).toHaveTextContent("3");
+    expect(within(metrics).getByText("Attendance rate").previousElementSibling).toHaveTextContent("0.0%");
     expect(screen.getByRole("list", { name: "Active Registrations" }).querySelectorAll(":scope > li")).toHaveLength(1);
     expect(screen.getByRole("list", { name: "Active Registrations" })).toHaveTextContent("Active Participant");
     expect(screen.getByRole("list", { name: "Registration History" }).querySelectorAll(":scope > li")).toHaveLength(2);
     expect(screen.getByRole("list", { name: "Registration History" })).toHaveTextContent("Cancelled Participant");
     expect(screen.getByRole("list", { name: "Registration History" })).toHaveTextContent("Registered");
     expect(screen.getByRole("list", { name: "Registration History" })).toHaveTextContent("Registration cancelled");
+    const summaryUrl = `/api/v1/organizer/events/${event.id}/summary`;
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith(summaryUrl, { credentials: "include" });
+    fireEvent.click(screen.getByRole("button", { name: "Refresh summary" }));
+    await waitFor(() => expect(vi.mocked(fetch).mock.calls.filter(([input]) => String(input) === summaryUrl)).toHaveLength(2));
   });
 
   it("TEST-F07 attendance loading error preserves registrations and exposes retry", async () => {
@@ -480,6 +500,7 @@ describe("F-04 Organizer registration management UI", () => {
       if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [event] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/registrations`)) return response({ data: { registrations: [{ id: "active", participantId: "p1", participantDisplayName: "Participant", status: "ACTIVE", registeredAt: "2026-11-20T00:00:00.000Z" }] } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse({ activeCount: 1, notCheckedInCount: 1, attendanceRate: 0 });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/attendance`)) { attendanceAttempts += 1; return attendanceAttempts === 1 ? response({ error: { message: "offline" } }, false, 503) : response({ data: { attendances: [] } }); }
       return response(null, false, 404);
     });
@@ -510,6 +531,7 @@ describe("F-04 Organizer registration management UI", () => {
       if (url.endsWith("/api/v1/me")) return response({ data: { user: organizer } });
       if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [event] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse({ activeCount: 1, notCheckedInCount: 1, attendanceRate: 0 });
       return url.includes("/attendance") ? response({ data: url.includes("/organizer/") ? { attendances: [] } : { attendance: null } }) : response(null, false, 404);
     });
 
@@ -533,6 +555,7 @@ describe("F-04 Organizer registration management UI", () => {
     fetchMock.mockImplementation((input) => {
       const url = String(input);
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/registrations`)) return new Promise<Response>(resolve => { resolveList = resolve; });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse();
       if (url.endsWith("/api/v1/me")) return response({ data: { user: organizer } });
       if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [event] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
@@ -542,11 +565,39 @@ describe("F-04 Organizer registration management UI", () => {
     render(<App />);
     await openRegistrationList();
     const loadingRegion = screen.getByRole("region", { name: "Registrations for University Workshop" });
-    expect(within(loadingRegion).getByRole("status")).toHaveTextContent("Loading registrations...");
-    resolveList(await response({ data: { registrations: [] } }));
+    expect(within(loadingRegion).getByText("Loading registrations...")).toHaveAttribute("role", "status");
+    expect(within(loadingRegion).getByText("Loading summary...")).toHaveAttribute("role", "status");
+    await act(async () => resolveList(await response({ data: { registrations: [] } })));
     const region = await screen.findByRole("region", { name: "Registrations for University Workshop" });
     expect(within(region).getByText("0 registrations")).toBeInTheDocument();
     expect(within(region).getByText("No registrations for this event yet.")).toBeInTheDocument();
+    expect(within(region).getByText("Attendance rate").previousElementSibling).toHaveTextContent("N/A");
+  });
+
+  it("TEST-F08-06: hides failed summary values and exposes a working retry", async () => {
+    let summaryAttempts = 0;
+    vi.mocked(fetch).mockImplementation((input) => {
+      const url = String(input);
+      if (url.endsWith("/api/v1/me")) return response({ data: { user: organizer } });
+      if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [event] } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/registrations`)) return response({ data: { registrations: [] } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) {
+        summaryAttempts += 1;
+        return summaryAttempts === 1 ? response({ error: { message: "Summary unavailable" } }, false, 503) : summaryResponse();
+      }
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/attendance`)) return response({ data: { attendances: [] } });
+      return response(null, false, 404);
+    });
+
+    render(<App />);
+    await openRegistrationList();
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Summary unavailable");
+    expect(screen.queryByText("Attendance rate")).not.toBeInTheDocument();
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry summary" }));
+    expect(await screen.findByText("Attendance rate")).toBeInTheDocument();
+    expect(summaryAttempts).toBe(2);
   });
 
   it("TEST-F04-10: shows a safe permission error without displaying registration data", async () => {
@@ -557,6 +608,7 @@ describe("F-04 Organizer registration management UI", () => {
       if (url.endsWith("/api/v1/me")) return response({ data: { user: organizer } });
       if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [event] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse();
       return url.includes("/attendance") ? response({ data: url.includes("/organizer/") ? { attendances: [] } : { attendance: null } }) : response(null, false, 404);
     });
 
@@ -576,6 +628,7 @@ describe("F-04 Organizer registration management UI", () => {
         listAttempts += 1;
         return listAttempts === 1 ? Promise.reject(new Error("offline")) : response({ data: { registrations: [] } });
       }
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse();
       if (url.endsWith("/api/v1/me")) return response({ data: { user: organizer } });
       if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [event] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
@@ -598,6 +651,7 @@ describe("F-04 Organizer registration management UI", () => {
     fetchMock.mockImplementation((input) => {
       const url = String(input);
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/registrations`)) return response({ error: { code: "UNAUTHENTICATED", message: "Authentication required" } }, false, 401);
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse();
       if (url.endsWith("/api/v1/me")) return response({ data: { user: organizer } });
       if (url.endsWith("/api/v1/organizer/events")) return response({ data: { events: [event] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
@@ -624,6 +678,7 @@ describe("F-04 Organizer registration management UI", () => {
       if (url.endsWith(`/api/v1/organizer/events/${event.id}`)) return response({ data: { event } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/registrations`)) return response({ data: { registrations: [registration] } });
       if (url.endsWith(`/api/v1/organizer/events/${event.id}/attendance`)) return response({ data: { attendances: checkedIn ? [attendance] : [] } });
+      if (url.endsWith(`/api/v1/organizer/events/${event.id}/summary`)) return summaryResponse({ activeCount: 1, checkedInCount: checkedIn ? 1 : 0, notCheckedInCount: checkedIn ? 0 : 1, attendanceRate: checkedIn ? 100 : 0 });
       if (url.endsWith(`/api/v1/organizer/registrations/${registration.id}/attendance`) && init?.method === "POST") { checkedIn = true; return pendingCheckIn; }
       return response(null, false, 404);
     });
@@ -636,6 +691,7 @@ describe("F-04 Organizer registration management UI", () => {
     releaseCheckIn();
     expect(await screen.findByText("Attendance recorded.")).toBeInTheDocument();
     expect(await screen.findByText("Checked In — 26 Nov 2026, 10:00")).toBeInTheDocument();
+    await waitFor(() => expect(within(screen.getByLabelText("Attendance summary")).getByText("Attendance rate").previousElementSibling).toHaveTextContent("100.0%"));
     const postCalls = fetchMock.mock.calls.filter(([input, init]) => String(input).endsWith(`/api/v1/organizer/registrations/${registration.id}/attendance`) && init?.method === "POST");
     expect(postCalls).toHaveLength(1);
     expect(JSON.parse(String(postCalls[0]?.[1]?.body))).toEqual({ eventId: event.id });
