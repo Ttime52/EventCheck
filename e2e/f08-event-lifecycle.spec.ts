@@ -1,11 +1,13 @@
-import { randomUUID } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { randomBytes, randomUUID, scrypt as nodeScrypt } from "node:crypto";
+import { promisify } from "node:util";
+import { PrismaClient, Role } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 const organizerLogin = process.env.E2E_ORGANIZER_LOGIN!;
 const organizerPassword = process.env.E2E_ORGANIZER_PASSWORD!;
 const participantLogin = process.env.E2E_PARTICIPANT_LOGIN!;
 const participantPassword = process.env.E2E_PARTICIPANT_PASSWORD!;
+const scrypt = promisify(nodeScrypt);
 
 function databaseUrl() {
   const value = process.env.E2E_DATABASE_URL;
@@ -61,11 +63,13 @@ async function verifySummary(page: Page, eventId: string, expected: { capacity: 
   } finally { await prisma.$disconnect(); }
 }
 
-test("TEST-F08-07: browser lifecycle reconciles UI, API, and committed rows", async ({ page }) => {
+test("TEST-F08-07: browser lifecycle reconciles UI, API, and committed rows", async ({ page, browser }) => {
   test.setTimeout(90_000);
   const title = `F08 lifecycle ${randomUUID()}`;
   const date = new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
   let eventId: string | undefined;
+  let otherOrganizerId: string | undefined;
+  let finalOrganizerSessionId: string | undefined;
   try {
     await page.goto("/");
     await login(page, organizerLogin, organizerPassword);
@@ -95,9 +99,22 @@ test("TEST-F08-07: browser lifecycle reconciles UI, API, and committed rows", as
     const registrations = page.getByRole("region", { name: "My Registrations" });
     const activeCard = registrations.locator(".event-card").filter({ hasText: title });
     await expect(activeCard).toContainText("ACTIVE");
+    await page.getByRole("button", { name: "Log out" }).click();
+    await login(page, organizerLogin, organizerPassword);
+    await openSummary(page, title);
+    await verifySummary(page, eventId!, { capacity: 2, activeCount: 1, cancelledCount: 0, checkedInCount: 0 });
+    await page.getByRole("button", { name: "Log out" }).click();
+    await login(page, participantLogin, participantPassword);
+    await page.getByRole("tab", { name: "My Registrations" }).click();
     page.once("dialog", dialog => { void dialog.accept(); });
     await activeCard.getByRole("button", { name: `Cancel registration for ${title}` }).click();
     await expect(activeCard).toContainText("CANCELLED");
+    await page.getByRole("button", { name: "Log out" }).click();
+    await login(page, organizerLogin, organizerPassword);
+    await openSummary(page, title);
+    await verifySummary(page, eventId!, { capacity: 2, activeCount: 0, cancelledCount: 1, checkedInCount: 0 });
+    await page.getByRole("button", { name: "Log out" }).click();
+    await login(page, participantLogin, participantPassword);
     await page.getByRole("tab", { name: "Discover Events" }).click();
     await card.getByRole("button", { name: "View details" }).click();
     await page.getByRole("region", { name: "Public event details" }).getByRole("button", { name: "Register again" }).click();
@@ -105,6 +122,7 @@ test("TEST-F08-07: browser lifecycle reconciles UI, API, and committed rows", as
 
     await page.getByRole("button", { name: "Log out" }).click();
     await login(page, organizerLogin, organizerPassword);
+    finalOrganizerSessionId = (await page.context().cookies()).find(cookie => cookie.name === "eventcheck_session")?.value;
     await openSummary(page, title);
     await verifySummary(page, eventId!, { capacity: 2, activeCount: 1, cancelledCount: 1, checkedInCount: 0 });
     const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
@@ -121,13 +139,52 @@ test("TEST-F08-07: browser lifecycle reconciles UI, API, and committed rows", as
     await page.reload();
     await openSummary(page, title);
     await verifySummary(page, eventId!, { capacity: 2, activeCount: 1, cancelledCount: 1, checkedInCount: 1 });
+    const password = `f08-nonowner-${randomUUID()}`;
+    const salt = randomBytes(16);
+    const hash = await scrypt(password, salt, 64) as Buffer;
+    const otherLogin = `f08-nonowner-${randomUUID()}@example.test`;
+    const otherPrisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
+    try {
+      const user = await otherPrisma.user.create({ data: { loginIdentifier: otherLogin, displayName: "F08 Non-owner", role: Role.ORGANIZER, passwordHash: `scrypt$${salt.toString("hex")}$${hash.toString("hex")}` } });
+      otherOrganizerId = user.id;
+    } finally { await otherPrisma.$disconnect(); }
+    const otherContext = await browser.newContext();
+    try {
+      const otherPage = await otherContext.newPage();
+      await otherPage.goto("/");
+      await login(otherPage, otherLogin, password);
+      await otherPage.getByRole("tab", { name: "My Events" }).click();
+      await expect(otherPage.locator(".event-card").filter({ hasText: title })).toHaveCount(0);
+      const denial = await otherPage.request.get(`/api/v1/organizer/events/${eventId}/summary`);
+      expect(denial.status()).toBe(404);
+      expect(await denial.json()).toEqual({ error: { code: "EVENT_NOT_FOUND", message: expect.any(String) } });
+      await otherPage.getByRole("button", { name: "Log out" }).click();
+      await expect(otherPage.getByRole("form", { name: "Login" })).toBeVisible();
+    } finally { await otherContext.close(); }
   } finally {
+    if (await page.getByRole("button", { name: "Log out" }).isVisible().catch(() => false)) {
+      await page.getByRole("button", { name: "Log out" }).click();
+      await expect(page.getByRole("form", { name: "Login" })).toBeVisible();
+    }
+    if (finalOrganizerSessionId) {
+      const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
+      try {
+        await prisma.session.updateMany({ where: { id: finalOrganizerSessionId, invalidatedAt: null }, data: { invalidatedAt: new Date() } });
+      } finally { await prisma.$disconnect(); }
+    }
     if (eventId) {
       const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
       try {
         await prisma.attendance.deleteMany({ where: { eventId } });
         await prisma.registration.deleteMany({ where: { eventId } });
         await prisma.event.deleteMany({ where: { id: eventId } });
+      } finally { await prisma.$disconnect(); }
+    }
+    if (otherOrganizerId) {
+      const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
+      try {
+        await prisma.session.deleteMany({ where: { userId: otherOrganizerId } });
+        await prisma.user.delete({ where: { id: otherOrganizerId } });
       } finally { await prisma.$disconnect(); }
     }
   }
