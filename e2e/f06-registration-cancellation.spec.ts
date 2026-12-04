@@ -174,20 +174,22 @@ test("TEST-F06-15/TEST-I15-E2E-01: publishes, updates, registers, cancels, re-re
     await refreshedOwnedEvent.getByRole("button", { name: "View details" }).click();
     await page.getByRole("button", { name: "View registrations" }).click();
 
-    const summary = page.getByLabel("Attendance summary");
+    const summary = page.getByRole("status", { name: "Attendance summary" });
     const metric = (name: string) => summary.getByText(name, { exact: true }).locator("..").locator("strong");
     await expect(metric("Active registrations")).toHaveText("1");
     await expect(metric("Cancelled registrations")).toHaveText("1");
     await expect(metric("Checked in")).toHaveText("0");
     await expect(metric("Not checked in")).toHaveText("1");
     await expect(metric("Remaining seats")).toHaveText("1");
-    await expect(metric("Total registration records")).toHaveText("2");
+    await expect(metric("Capacity")).toHaveText("2");
+    await expect(metric("Attendance rate")).toHaveText("0.0%");
     const activeList = page.getByRole("list", { name: "Active Registrations" });
     await expect(activeList.getByRole("button", { name: "Check in participant" })).toBeEnabled();
     await activeList.getByRole("button", { name: "Check in participant" }).click();
     await expect(page.getByText("Attendance recorded.")).toBeVisible();
     await expect(metric("Checked in")).toHaveText("1");
     await expect(metric("Not checked in")).toHaveText("0");
+    await expect(metric("Attendance rate")).toHaveText("100.0%");
 
     const persistedAttendance = await verify.attendance.findUnique({ where: { registrationId: activeRows[0].id } });
     expect(persistedAttendance).toMatchObject({ eventId: createdEventId, participantId, recordedByOrganizerId: expect.any(String) });
@@ -196,7 +198,7 @@ test("TEST-F06-15/TEST-I15-E2E-01: publishes, updates, registers, cancels, re-re
     const reloadedOwnedEvent = page.locator(".event-card").filter({ hasText: title });
     await reloadedOwnedEvent.getByRole("button", { name: "View details" }).click();
     await page.getByRole("button", { name: "View registrations" }).click();
-    const reloadedSummary = page.getByLabel("Attendance summary");
+    const reloadedSummary = page.getByRole("status", { name: "Attendance summary" });
     await expect(reloadedSummary.getByText("Checked in", { exact: true }).locator("..").locator("strong")).toHaveText("1");
     await expect(reloadedSummary.getByText("Not checked in", { exact: true }).locator("..").locator("strong")).toHaveText("0");
 

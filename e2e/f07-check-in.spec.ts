@@ -66,13 +66,14 @@ test.describe.serial("F-07 check-in and attendance", () => {
     const activeList = page.getByRole("list", { name: "Active Registrations" });
     await expect(activeList.getByText("Not Checked In", { exact: true })).toBeVisible();
     await expect(activeList.getByRole("button", { name: "Check in participant" })).toBeEnabled();
-    const summary = page.getByLabel("Attendance summary");
+    const summary = page.getByRole("status", { name: "Attendance summary" });
     await expect(summary.getByText("Active registrations").locator(".." ).locator("strong")).toHaveText("1");
     await expect(summary.getByText("Cancelled registrations").locator(".." ).locator("strong")).toHaveText("2");
     await expect(summary.getByText("Checked in", { exact: true }).locator(".." ).locator("strong")).toHaveText("0");
     await expect(summary.getByText("Not checked in", { exact: true }).locator(".." ).locator("strong")).toHaveText("1");
     await expect(summary.getByText("Remaining seats").locator(".." ).locator("strong")).toHaveText("4");
-    await expect(summary.getByText("Total registration records").locator(".." ).locator("strong")).toHaveText("3");
+    await expect(summary.getByText("Capacity").locator(".." ).locator("strong")).toHaveText("5");
+    await expect(summary.getByText("Attendance rate").locator(".." ).locator("strong")).toHaveText("0.0%");
     await captureEvidence(page, "f07-before-checkin-active-1-cancelled-2-not-checked-1.png");
     await activeList.getByRole("button", { name: "Check in participant" }).click();
     await expect(page.getByText("Attendance recorded.")).toBeVisible();
@@ -86,7 +87,8 @@ test.describe.serial("F-07 check-in and attendance", () => {
     await expect(summary.getByText("Checked in", { exact: true }).locator(".." ).locator("strong")).toHaveText("1");
     await expect(summary.getByText("Not checked in", { exact: true }).locator(".." ).locator("strong")).toHaveText("0");
     await expect(summary.getByText("Remaining seats").locator(".." ).locator("strong")).toHaveText("4");
-    await expect(summary.getByText("Total registration records").locator(".." ).locator("strong")).toHaveText("3");
+    await expect(summary.getByText("Capacity").locator(".." ).locator("strong")).toHaveText("5");
+    await expect(summary.getByText("Attendance rate").locator(".." ).locator("strong")).toHaveText("100.0%");
     await captureEvidence(page, "f07-after-checkin-active-1-cancelled-2-checked-in-1.png");
   });
 
@@ -154,8 +156,9 @@ test.describe.serial("F-07 check-in and attendance", () => {
     await tabUntilFocused(page, retryAttendance, "forward");
     await expect(retryAttendance).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByLabel("Attendance summary")).toBeVisible();
-    expect(attendanceAttempts).toBe(2);
+    await expect(page.getByRole("status", { name: "Attendance summary" })).toBeVisible();
+    await expect.poll(() => attendanceAttempts).toBe(2);
+    await expect(retryAttendance).toHaveCount(0);
   });
 
   test("TEST-F07-11: Organizer exposes attendance loading state before recovery", async ({ page }) => {
@@ -181,7 +184,7 @@ test.describe.serial("F-07 check-in and attendance", () => {
       await expect(page.getByRole("status").filter({ hasText: "Loading attendance" })).toBeVisible();
       releaseAttendance();
       await expect(page.getByRole("status").filter({ hasText: "Loading attendance" })).toHaveCount(0);
-      await expect(page.getByLabel("Attendance summary")).toBeVisible();
+      await expect(page.getByRole("status", { name: "Attendance summary" })).toBeVisible();
     } finally {
       releaseAttendance();
       await page.unroute("**/api/v1/organizer/events/*/attendance");

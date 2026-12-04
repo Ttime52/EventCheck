@@ -1,20 +1,20 @@
 # EventCheck System-Level Software Design Specification
 
 **Project:** EventCheck — Event Registration and Attendance System
-**Snapshot:** 2026-11-27
-**Current target branch:** origin/sprint-2-staging at 21669b9b902967219724d8a62d29574f3ff0c987
-**Verified implementation/test SHA:** `107c93eafbc5c2afb29527336665a6d38269c478`
+**Snapshot:** 2026-12-03
+**Current working branch / commit:** `feat/f08-registration-summary` at `e1cb13dae57bc20bd2547624d4f898e2d6428843`
+**Prior integrated implementation/test SHA:** `107c93eafbc5c2afb29527336665a6d38269c478`
 **Release status:** Sprint 1 has an accepted candidate; Sprint 2 is implemented, tested and staging-integrated, but a formal release acceptance/deployment record is not present.
 
 ## 1. Purpose, scope, and status conventions
 
-This SDS describes the integrated Sprint 2 baseline plus the checkpoint F-08 API slice on `feature/f08-registration-attendance-summary`. It uses actual technology, route, model, and migration names from the repository. It distinguishes accepted requirements and contracts from implemented behavior and executed evidence. The F-08 API is implemented and locally verified in this branch but is not yet peer-reviewed, merged, or release-accepted.
+This SDS describes the integrated Sprint 2 baseline plus the F-08 summary UI/API work on `feat/f08-registration-summary`. It uses actual technology, route, model, and migration names from the repository. It distinguishes accepted requirements and contracts from implemented behavior and executed evidence. FD-01's summary UI is implemented and component-tested; current PostgreSQL integration, peer review, feature acceptance, merge, and release verification are not recorded.
 
 | Scope | Current status |
 | --- | --- |
 | F-01 to F-04 | Accepted Sprint 1 increment; regression was included in Issue 15. The accepted candidate is `da3fa630be862955c973cc9e0c8cddcc5e1dcd6e`. |
 | F-05 to F-07 | Accepted contracts; implementation is integrated in `sprint-2-staging`; Issue 15 reports their AC verification passing on `107c93e`. Issue 17 still owns release-candidate verification and acceptance. |
-| F-08 | The existing Organizer panel remains client-derived. A separate owner-scoped `/summary` API and aggregate calculator are implemented on the F-08 branch at `25664f8` and pass unit/PostgreSQL tests. D-10/BR-18 are approved; requestor review is recorded, with formal disposition and feature acceptance pending; the UI does not consume the API. |
+| F-08 | The Organizer summary panel consumes the owner-scoped `/summary` API for aggregate values. FD-01 commit `e1cb13d` passes the current client suite (38/38), typecheck, build, and Prisma validation. Current PostgreSQL integration was skipped; earlier API unit/PostgreSQL evidence at `25664f8` is historical. D-10/BR-18 are approved; peer review, formal disposition, and feature acceptance remain pending. |
 
 The SRS is authoritative for behavior, rules, IDs, and sprint allocation. The Feature Inventory gives implementation/test/acceptance status; the Traceability Matrix maps requirements to evidence. Feature contracts define accepted APIs, ACs, and STSs. Issue 15 contains the actual Sprint 2 execution record. See [Deliverable 2 evidence map](deliverable-2-evidence-map.md) for the PDF navigation plan.
 
@@ -53,9 +53,9 @@ Core technologies (React/TypeScript/Vite, Express/TypeScript, PostgreSQL/Prisma)
 | Authentication and identity | Login, database-backed session lookup/expiry/revocation, current identity, logout | FR-01 to FR-05; F-01 |
 | Event management | Organizer-owned event creation, validation, public projection, capacity/deadline update | FR-06 to FR-12; F-02/F-05 |
 | Registration lifecycle | Self-registration, capacity/deadline validation, cancellation, history, re-registration | FR-13 to FR-18; F-03/F-06 |
-| Organizer registration view | Owner-scoped registrations and statuses; source data for the current metrics panel | FR-15; F-04, partial F-08 UI slice |
+| Organizer registration view | Owner-scoped registrations and statuses for attendee rows and check-in controls | FR-15; F-04/F-07 |
 | Attendance | Owner check-in, duplicate prevention, event/participant-scoped retrieval | FR-19 to FR-21; F-07 |
-| Summary UI | Client-derived active/cancelled/checked-in/not-checked-in/remaining/total counts | Partial F-08 only; no dedicated summary API or rate calculation is implemented |
+| Summary UI | Displays capacity, active/cancelled, remaining, checked-in/not-checked-in, and rate fields returned by the F-08 summary API; includes loading/error/retry/refresh and N/A behavior | F-08 implemented in FD-01; component-tested; final browser/viewport and database verification remain |
 | Shared security and error handling | Session, Origin validation, role/ownership predicates, safe errors | FR-05; BR-01 to BR-04; NFR-01 to NFR-03/NFR-06 |
 
 ## 4. API design and current routes
@@ -80,12 +80,12 @@ The API is JSON under `/api/v1`. Successful responses use a `{ data: ... }` enve
 | `POST /api/v1/me/registrations/:registrationId/cancel` | Owning Participant | Cancel an eligible own ACTIVE registration before event start; preserve history and `cancelledAt`. |
 | `POST /api/v1/organizer/registrations/:registrationId/attendance` | Owning Organizer | Check in an eligible ACTIVE registration for the specified owned Event during `[startAt, endAt)`. |
 | `GET /api/v1/organizer/events/:eventId/attendance` | Owning Organizer | Return attendance rows for the owned Event, in stable time/ID order. |
-| `GET /api/v1/organizer/events/:eventId/summary` | Owning Organizer | Return capacity, ACTIVE/CANCELLED record counts, remaining seats, ACTIVE checked-in/not-checked-in totals, and attendance rate/null; aggregate-only projection. Implemented as a checkpoint F-08 API slice; acceptance pending. |
+| `GET /api/v1/organizer/events/:eventId/summary` | Owning Organizer | Return capacity, ACTIVE/CANCELLED record counts, remaining seats, ACTIVE checked-in/not-checked-in totals, and attendance rate/null; aggregate-only projection. API implementation predates FD-01; database tests are historical and feature acceptance is pending. |
 | `GET /api/v1/me/registrations/:registrationId/attendance` | Owning Participant | Return own attendance or explicit `attendance: null`. |
 | `GET /health` | Public | Liveness response. |
 | `GET /api/ready` | Public | Readiness check that executes `SELECT 1` against PostgreSQL and returns 200/503. |
 
-**F-08 endpoint status:** `GET /api/v1/organizer/events/:eventId/summary` is implemented in `server/src/app.ts` as a checkpoint API slice and covered by TEST-F08-01/02/04/05. It requires the authenticated Organizer role, filters Event ID and session Organizer ID in one query, returns aggregate fields only, and uses the standard 401/403/concealed-404/generic-500 envelopes. D-10/BR-18 are approved; the draft contract and full feature remain unaccepted. `OrganizerRegistrationsView` still derives its displayed metrics from separate registration and attendance responses; the UI has not been switched to this endpoint.
+**F-08 endpoint status:** `GET /api/v1/organizer/events/:eventId/summary` is implemented in `server/src/app.ts`. It requires the authenticated Organizer role, filters Event ID and session Organizer ID in one query, returns aggregate fields only, and uses the standard 401/403/concealed-404/generic-500 envelopes. The summary panel in `OrganizerRegistrationsView` now consumes this endpoint for all aggregate values; separate registration and attendance reads remain for attendee rows and check-in controls. Current UI component tests pass. The API PostgreSQL tests passed in the historical isolated run at `25664f8` but were skipped in the current root run. D-10/BR-18 are approved; the draft contract and full feature remain unaccepted.
 
 ## 5. Database design and migrations
 
@@ -101,7 +101,7 @@ The physical model is defined in [`server/prisma/schema.prisma`](../server/prism
 
 Relevant migrations include F-01 authentication/session schema, F-02 event publication constraints, F-03 registration foundation and active-only unique index, registration delete restriction, case-insensitive login uniqueness, F-05 `registrationDeadline` with its start-time check, and F-06 `cancelledAt`/Attendance constraints. They are stored under `server/prisma/migrations/` and applied in order by Prisma.
 
-No summary values are persisted in a separate summary table. The new F-08 API uses one parameterized PostgreSQL statement with scalar count subqueries, so its returned Event capacity and aggregates share one statement snapshot. It reads no Participant records and writes no data. The pre-existing UI still derives displayed counts from separately fetched F-04/F-07 responses and can use mixed-time inputs until it consumes the summary endpoint. The API query has no concurrent-writer experiment yet.
+No summary values are persisted in a separate summary table. The F-08 API uses one parameterized PostgreSQL statement with scalar count subqueries, so its returned Event capacity and aggregates share one statement snapshot. It reads no Participant records and writes no data. The summary panel consumes this endpoint; separately fetched F-04/F-07 data supplies attendee rows and check-in controls only. The API query has no coordinated concurrent-writer experiment yet.
 
 ## 6. Authentication, authorization, and security
 
@@ -137,7 +137,7 @@ Check-in also locks Event then Registration. It verifies selected Event, Organiz
 
 ### 7.5 Current summary behavior
 
-The Organizer view currently displays Active registrations, Cancelled registrations, Checked in, Not checked in, Remaining seats, and Total registration records from API-loaded Registration and Attendance rows. Separately, the checkpoint `/summary` API now returns those persisted aggregates plus attendance rate or null for zero active rows. Unit/PostgreSQL tests cover provisional calculations, zero-active API output, authorization, response privacy, and read-only retrieval. UI N/A/loading/error/retry/refresh behavior and a concurrent-writer snapshot experiment remain unimplemented/unverified.
+The Organizer view now displays Capacity, Active registrations, Cancelled registrations, Remaining seats, Checked in, Not checked in, and Attendance rate from the `/summary` response. It hides values while loading or after an error, offers retry and explicit refresh, displays `N/A` when the API rate is null, and refreshes after a successful check-in. Current client component tests cover these behaviors. Historic unit/PostgreSQL tests cover the API calculations, zero-active response, authorization, response privacy, and read-only retrieval; the database tests were not rerun for FD-01. A concurrent-writer snapshot experiment and real browser lifecycle review remain open.
 
 ## 8. Request validation and error handling
 
@@ -161,7 +161,7 @@ Input is validated at the API boundary and transaction/service layer where state
 | Capacity/deadline edit | Lock Event; verify owner/state/time, active count and deadline; update only after all checks. | F-05 `TEST-F05-10/11`; lock evidence describes at least one observed PostgreSQL blocker and final committed invariants. |
 | Cancellation | Lock Event then Registration, check Attendance and start boundary, update lifecycle atomically. | F-06 `TEST-F06-11/13/14` and F-07 shared race tests. |
 | Check-in | Lock Event then Registration, validate eligibility/window and insert Attendance atomically; unique constraint prevents second row. | F-07 `TEST-F07-05/09/10`. |
-| F-08 summary API | One parameterized PostgreSQL SELECT supplies Event capacity and all aggregate counts from one statement snapshot; no writes or locks. | TEST-F08-02/05 pass in isolated PostgreSQL; a coordinated concurrent-writer experiment, UI integration, and independent review remain open. The displayed UI still uses separate reads. |
+| F-08 summary API | One parameterized PostgreSQL SELECT supplies Event capacity and all aggregate counts from one statement snapshot; no writes or locks. | TEST-F08-02/05 passed in an earlier isolated PostgreSQL run; not rerun in FD-01. Summary UI integration and component tests are current. A coordinated concurrent-writer experiment, browser review, and independent review remain open. |
 
 The lock tests do not overclaim what PostgreSQL observed: the Issue 15 supplemental F-06 test saw at least one backend blocked by the test holder while all launched HTTP promises remained pending. It does not establish that every request transaction was waiting in PostgreSQL.
 
@@ -183,12 +183,12 @@ This SDS preserves the SRS IDs and maps architectural areas as follows:
 | Event creation, public projection, ownership | FR-06 to FR-12; BR-01/02/05/12; F-02/F-03; SR-01/SR-02 |
 | Capacity, registration, cancellation, history | FR-10/13/14/16/17/18; BR-05 to BR-15; NFR-04 to NFR-06; F-03/F-05/F-06; SR-02 |
 | Check-in and attendance retrieval | FR-15/19/20/21; BR-02/03/04/11/16/17; F-04/F-07; SR-01/SR-02/SR-03 |
-| Summary UI and planned reporting | FR-22/23; BR-18; F-08; SR-01/SR-02. D-10/BR-18 policy is approved; current UI and feature implementation remain partial. |
+| Summary UI and planned reporting | FR-22/23; BR-18; F-08; SR-01/SR-02. D-10/BR-18 policy is approved; UI is implemented in FD-01, while database/browser verification, review, and full feature acceptance remain open. |
 | Accessibility, maintainability, testing, deployment, performance | NFR-07 to NFR-12; SR-03 to SR-06; all features as applicable |
 
 Open or pending decisions/evidence:
 
-- D-10/BR-18 F-08 summary definitions were approved on 2026-11-27. Contract v0.5 and an API/unit/PostgreSQL test slice exist; formal review disposition, remaining UI/lifecycle/concurrency work, and release integration remain pending.
+- D-10/BR-18 F-08 summary definitions were approved on 2026-11-27. Draft contract v0.6 and the FD-01 UI are present. Current component tests pass; earlier API/PostgreSQL tests are historical. Formal review disposition, lifecycle/concurrency/browser work, and release integration remain pending. See [FD-01 completion](sprints/sprint-3/fd-01-completion.md).
 - D-12's numeric performance and viewport targets remain proposed; no quantitative NFR-07 run is recorded.
 - The current enum has no unpublished Event state; Sprint 1 records this as an accepted limitation, so unpublished-state negative behavior is not demonstrated by this schema.
 - Current Sprint 2 release acceptance and GCP deployment status are not established by passing tests, a staging merge, or historical Lab 5 deployment.

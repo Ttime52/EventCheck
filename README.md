@@ -130,7 +130,7 @@ Cancellation, check-in, attendance reporting, capacity editing, and Cloud Run de
 ## Troubleshooting
 
 - **Express `404 Cannot GET` for a new API route:** stop the older process on port 3000, rebuild the server, and restart it. A registered protected route returns JSON 401 without a session.
-- **Vite selects 5174:** another frontend is using 5173. Stop the old process; the default backend `CLIENT_ORIGIN` is 5173.
+- **Vite cannot start:** the dev server is pinned to port 5173 so its browser origin matches the default backend `CLIENT_ORIGIN`. Stop the process already using 5173, then restart the frontend; it will not silently switch to 5174.
 - **Login or API requests fail:** check PostgreSQL health, the backend terminal, `DATABASE_URL`, `CLIENT_ORIGIN`, and matching seed passwords.
 - **Prisma reports missing tables:** apply the checked-in migrations to the selected database and regenerate Prisma Client.
 - **Integration/E2E rejects a URL:** confirm the exact `127.0.0.1:5433/eventcheck_test?schema=public` target; the guard rejects other databases.
