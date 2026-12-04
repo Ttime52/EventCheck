@@ -70,6 +70,7 @@ test("TEST-F08-07: browser lifecycle reconciles UI, API, and committed rows", as
   let eventId: string | undefined;
   let otherOrganizerId: string | undefined;
   let finalOrganizerSessionId: string | undefined;
+  let testFailure: unknown;
   try {
     await page.goto("/");
     await login(page, organizerLogin, organizerPassword);
@@ -161,31 +162,36 @@ test("TEST-F08-07: browser lifecycle reconciles UI, API, and committed rows", as
       await otherPage.getByRole("button", { name: "Log out" }).click();
       await expect(otherPage.getByRole("form", { name: "Login" })).toBeVisible();
     } finally { await otherContext.close(); }
+  } catch (error) {
+    testFailure = error;
+    throw error;
   } finally {
-    if (await page.getByRole("button", { name: "Log out" }).isVisible().catch(() => false)) {
-      await page.getByRole("button", { name: "Log out" }).click();
-      await expect(page.getByRole("form", { name: "Login" })).toBeVisible();
-    }
-    if (finalOrganizerSessionId) {
+    const cleanupErrors: Error[] = [];
+    const attempt = async (label: string, action: () => Promise<unknown>) => {
+      try { await action(); }
+      catch (error) { cleanupErrors.push(new Error(`${label}: ${String(error)}`, { cause: error })); }
+    };
+    const withPrisma = async (action: (prisma: PrismaClient) => Promise<unknown>) => {
       const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
-      try {
-        await prisma.session.updateMany({ where: { id: finalOrganizerSessionId, invalidatedAt: null }, data: { invalidatedAt: new Date() } });
-      } finally { await prisma.$disconnect(); }
-    }
+      try { await action(prisma); } finally { await prisma.$disconnect(); }
+    };
+    await attempt("browser logout", async () => {
+      if (await page.getByRole("button", { name: "Log out" }).isVisible()) {
+        await page.getByRole("button", { name: "Log out" }).click();
+        await expect(page.getByRole("form", { name: "Login" })).toBeVisible();
+      }
+    });
+    if (finalOrganizerSessionId) await attempt("final Organizer session invalidation", () => withPrisma(prisma => prisma.session.updateMany({ where: { id: finalOrganizerSessionId, invalidatedAt: null }, data: { invalidatedAt: new Date() } })));
     if (eventId) {
-      const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
-      try {
-        await prisma.attendance.deleteMany({ where: { eventId } });
-        await prisma.registration.deleteMany({ where: { eventId } });
-        await prisma.event.deleteMany({ where: { id: eventId } });
-      } finally { await prisma.$disconnect(); }
+      await attempt("attendance cleanup", () => withPrisma(prisma => prisma.attendance.deleteMany({ where: { eventId } })));
+      await attempt("registration cleanup", () => withPrisma(prisma => prisma.registration.deleteMany({ where: { eventId } })));
+      await attempt("event cleanup", () => withPrisma(prisma => prisma.event.deleteMany({ where: { id: eventId } })));
     }
     if (otherOrganizerId) {
-      const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } });
-      try {
-        await prisma.session.deleteMany({ where: { userId: otherOrganizerId } });
-        await prisma.user.delete({ where: { id: otherOrganizerId } });
-      } finally { await prisma.$disconnect(); }
+      await attempt("non-owner session cleanup", () => withPrisma(prisma => prisma.session.deleteMany({ where: { userId: otherOrganizerId } })));
+      await attempt("non-owner account cleanup", () => withPrisma(prisma => prisma.user.delete({ where: { id: otherOrganizerId } })));
     }
+    if (cleanupErrors.length && testFailure) console.error("Cleanup failures after test failure:", cleanupErrors);
+    else if (cleanupErrors.length) throw new AggregateError(cleanupErrors, "F-08 fixture cleanup failed");
   }
 });
