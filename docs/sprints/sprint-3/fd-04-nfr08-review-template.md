@@ -2,6 +2,27 @@
 
 **NFR-08: PASS — requestor-confirmed, 2026-12-05.** Both student reviewers passed all seven Sprint 1 journey steps at both 1280px and 390px, including keyboard navigation, visible focus, accessible labels and errors, applicable states, no horizontal scrolling, and synthetic-account workflows without direct database edits. Reviewer identities, execution dates, browser versions, tested source, screenshots and individual observations were not supplied or independently inspected. Blank rows below are a reusable template, not the execution record.
 
+### Author's individual reviewer record — reported PASS
+
+**Reviewer:** KwanchanokThungsuk. **Execution date:** 2026-12-05, Asia/Bangkok, before the 11:15:25 ICT FD-04 commit; exact time not recorded. **Environment:** local development application at `http://localhost:5173`, macOS, Google Chrome. Chrome version observed after testing was `158.0.8127.37` (Official Build, arm64), with an update pending restart; the version during the walkthrough was not independently recorded.
+
+**Source:** branch `feature/94-final-security-nfr-verification`; historical HEAD `b1368bf4002960953fba8fd58e9469a258e1ed97` inferred from reported timing and reflog. The pre-commit FD-04 working tree was reported dirty; its exact contents were not captured. The walkthrough is not attributed to clean commit `7c67572`.
+
+The author reports PASS for every step at each viewport against the expected outcomes in the seven-step guide below. Individual observations were not supplied; the table does not imply additional observations.
+
+| Step | Journey / expected outcome | 1280px actual | 390px actual |
+| --- | --- | --- | --- |
+| 1 | Organizer sign-in: complete the corresponding guide step and its expected outcome | PASS — author reported | PASS — author reported |
+| 2 | Create and publish Event: complete the corresponding guide step and its expected outcome | PASS — author reported | PASS — author reported |
+| 3 | Participant sign-in: complete the corresponding guide step and its expected outcome | PASS — author reported | PASS — author reported |
+| 4 | Discover published Event: complete the corresponding guide step and its expected outcome | PASS — author reported | PASS — author reported |
+| 5 | Register for Event: complete the corresponding guide step and its expected outcome | PASS — author reported | PASS — author reported |
+| 6 | Retrieve own Registration: complete the corresponding guide step and its expected outcome | PASS — author reported | PASS — author reported |
+| 7 | Organizer retrieves Event registrations: complete the corresponding guide step and its expected outcome | PASS — author reported | PASS — author reported |
+
+The author reports passing keyboard navigation, visible focus, accessible labels, error communication and applicable workflow states; no horizontal page scrolling at either viewport; and use of synthetic accounts without direct database edits. Exact `scrollWidth` and `clientWidth` measurements were not supplied. No application screenshots were captured. These are author-reported results; underlying observations were not independently inspected. Supplemental F-05–F-08 checks are not marked PASS here. The teammate's individual record remains their responsibility.
+
+
 This guide runs the local integrated application against a new, run-owned, disposable PostgreSQL container. It does not connect to the development `eventcheck` database, the shared `eventcheck_test` database, UAT, or Cloud Run. It uses the documented synthetic seed accounts. Do not use direct SQL to insert, update, or delete application rows. Create Events and Registrations through the UI; migrations and the documented seed utility are the only setup writes.
 
 ## 1. Create a disposable local environment
