@@ -10,6 +10,7 @@
 | Release SHA or tag | Pending |
 | Serving revision / image digest / observation time | Pending |
 | Independent tester identifier | Pending designation |
+| Browser name/version and operating system | Record for each execution context; pending |
 | Participant A/B and Organizer A/B account mapping | Pending private handoff; passwords excluded |
 | Synthetic run token and fixture IDs | Pending |
 
@@ -17,23 +18,23 @@
 
 One row per actual execution. Append new rows for retests; never replace a failure. For every run record actual step observations, evidence path or screenshot ID, the relevant issue, and tested revision. `NEEDS RE-TEST` is a tracking state for a prior failure with an unverified fix, not a claim of a new execution.
 
-| UAT ID | Tester | Execution date/time ICT | Environment / URL | Release SHA / revision | User role | Preconditions / fixture IDs | Actual result | Status | Evidence | Defect reference |
-|---|---|---|---|---|---|---|---|---|---|---|
-| UAT-01 |  |  |  |  | Organizer A / Participant A |  |  | NOT RUN |  |  |
-| UAT-02 |  |  |  |  | Participant A |  |  | NOT RUN |  |  |
-| UAT-03 |  |  |  |  | Organizer A / Participants A,B |  |  | NOT RUN |  |  |
-| UAT-04 |  |  |  |  | Anonymous / Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-05 |  |  |  |  | Organizers A,B |  |  | NOT RUN |  |  |
-| UAT-06 |  |  |  |  | Organizer A |  |  | NOT RUN |  |  |
-| UAT-07 |  |  |  |  | Participant A / Organizer A |  |  | NOT RUN |  |  |
-| UAT-08 |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-FD-09 |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-FD-10 |  |  |  |  | Organizer / Participant |  |  | NOT RUN |  |  |
-| UAT-FD-11 |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-FD-12 |  |  |  |  | Participants A,B |  |  | NOT RUN |  |  |
-| UAT-FD-13 |  |  |  |  | Organizers A,B / Participant |  |  | NOT RUN |  |  |
-| UAT-FD-14 |  |  |  |  | Organizer / Participant |  |  | NOT RUN |  |  |
-| UAT-FD-15 |  |  |  |  | Organizer / Participant / anonymous |  |  | NOT RUN |  |  |
+| UAT ID | Tester | Execution date/time ICT | Browser/version | Environment / URL | Release SHA / revision | User role | Preconditions / fixture IDs | Actual result | Status | Evidence | Defect reference |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| UAT-01 |  |  |  |  |  | Organizer A / Participant A |  |  | NOT RUN |  |  |
+| UAT-02 |  |  |  |  |  | Participant A |  |  | NOT RUN |  |  |
+| UAT-03 |  |  |  |  |  | Organizer A / Participants A,B |  |  | NOT RUN |  |  |
+| UAT-04 |  |  |  |  |  | Anonymous / Participant / Organizer |  |  | NOT RUN |  |  |
+| UAT-05 |  |  |  |  |  | Organizers A,B |  |  | NOT RUN |  |  |
+| UAT-06 |  |  |  |  |  | Organizer A |  |  | NOT RUN |  |  |
+| UAT-07 |  |  |  |  |  | Participant A / Organizer A |  |  | NOT RUN |  |  |
+| UAT-08 |  |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
+| UAT-FD-09 |  |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
+| UAT-FD-10 |  |  |  |  |  | Organizer / Participant |  |  | NOT RUN |  |  |
+| UAT-FD-11 |  |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
+| UAT-FD-12 |  |  |  |  |  | Participants A,B |  |  | NOT RUN |  |  |
+| UAT-FD-13 |  |  |  |  |  | Organizers A,B / Participant |  |  | NOT RUN |  |  |
+| UAT-FD-14 |  |  |  |  |  | Organizer / Participant |  |  | NOT RUN |  |  |
+| UAT-FD-15 |  |  |  |  |  | Organizer / Participant / anonymous |  |  | NOT RUN |  |  |
 
 For a completed row, include the [plan](README.md) case's stable requirements, preconditions, steps and expected result by reference; attach any deviations or exact values in the actual-result field. Do not fill a PASS without an observed outcome and evidence.
 
