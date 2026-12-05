@@ -27,7 +27,9 @@ describe.skipIf(!isolatedDatabase)("F-03 participant registration API", () => {
   }
 
   async function event(capacity: number, suffix: string = randomUUID()) {
-    const created = await prisma.event.create({ data: { organizerId: userIds[0], title: `F03 Registration ${suffix}`, description: "Registration fixture", location: "Room 1", startAt: new Date("2026-12-10T02:00:00.000Z"), endAt: new Date("2026-12-10T04:00:00.000Z"), capacity, publicationState: PublicationState.PUBLISHED } });
+    const startAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const endAt = new Date(startAt.getTime() + 2 * 60 * 60 * 1000);
+    const created = await prisma.event.create({ data: { organizerId: userIds[0], title: `F03 Registration ${suffix}`, description: "Registration fixture", location: "Room 1", startAt, endAt, capacity, publicationState: PublicationState.PUBLISHED } });
     eventIds.push(created.id);
     return created.id;
   }
@@ -112,6 +114,27 @@ describe.skipIf(!isolatedDatabase)("F-03 participant registration API", () => {
       const responses = await Promise.all(cookies.map(cookie => request(app).post(`/api/v1/events/${eventId}/registrations`).set(origin).set("Cookie", cookie).send({})));
       expect(responses.filter(response => response.status === 201)).toHaveLength(1);
       expect(responses.filter(response => response.status === 409)).toHaveLength(4);
+      expect(await prisma.registration.count({ where: { eventId, status: RegistrationStatus.ACTIVE } })).toBe(1);
+    }
+  });
+
+  it("TEST-F03-11: preserves uniqueness across 20 D-12 two-request duplicate races", async () => {
+    const cookie = await login(logins[7]);
+    for (let race = 0; race < 20; race += 1) {
+      const eventId = await event(2, `d12-two-request-duplicate-${race}`);
+      const responses = await Promise.all([0, 1].map(() =>
+        request(app).post(`/api/v1/events/${eventId}/registrations`).set(origin).set("Cookie", cookie).send({}),
+      ));
+
+      expect(responses.filter(response => response.status === 201)).toHaveLength(1);
+      const conflict = responses.find(response => response.status === 409);
+      expect(conflict).toBeDefined();
+      expect(conflict?.body.error.code).toBe("REGISTRATION_DUPLICATE");
+      const persisted = await prisma.registration.findMany({
+        where: { eventId, participantId: userIds[8] },
+        select: { eventId: true, participantId: true, status: true },
+      });
+      expect(persisted).toEqual([{ eventId, participantId: userIds[8], status: RegistrationStatus.ACTIVE }]);
       expect(await prisma.registration.count({ where: { eventId, status: RegistrationStatus.ACTIVE } })).toBe(1);
     }
   });
