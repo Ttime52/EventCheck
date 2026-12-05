@@ -2,9 +2,9 @@
 
 **Issue:** 18 - Sprint 3 F-08 Registration and Attendance Summaries<br>
 **Feature ID:** F-08<br>
-**Contract version:** 0.7<br>
-**Status:** Draft - D-10/BR-18 approved; TEST-F08-04 verification procedure agreed by the team; peer review, remaining database/browser verification, and full feature acceptance pending<br>
-**Revision date:** 2026-12-04<br>
+**Contract version:** 0.8<br>
+**Status:** Draft - D-10/BR-18 approved; TEST-F08-04 verification procedure agreed by the team; peer review, remaining lifecycle/browser verification, and full feature acceptance pending<br>
+**Revision date:** 2026-12-05<br>
 **Author:** Issue 18 contributor (individual name not recorded)<br>
 **Reviewer:** Student 1 (requested by Issue 18); requestor review comments received 2026-11-27, formal disposition pending<br>
 **Original feature branch:** feature/f08-registration-attendance-summary<br>
@@ -248,9 +248,9 @@ The following are stable draft test IDs for review. Actual test commands/results
 ### TEST-SR06-01 - Sprint 3 quantitative API performance measurement
 
 - **Level:** System/performance against the real API and PostgreSQL; cross-cutting SR-06, not an additional feature.
-- **Preconditions:** Integrated candidate; isolated reproducible environment; 100 Events and 1,000 synthetic Registrations; 10 concurrent clients. D-12/NFR-07 numeric target is approved before a pass/fail decision.
+- **Preconditions:** Integrated candidate; isolated reproducible environment; exactly 100 Events and 1,000 synthetic Registrations; 10 concurrent clients. The D-12/NFR-07 target was reported agreed offline on 2026-12-04 and explicitly confirmed by [@Ttime52 in PR #104](https://github.com/Ttime52/EventCheck/pull/104#issuecomment-7434803196) on 2026-12-05. The offline conversation was not independently inspected.
 - **Inputs:** 20 sequential requests per operation, then the documented 60-second workload for published-event listing, Event detail, and eligible registration. Registration requests use fresh eligible Participant/Event pairs and sufficient capacity; each result is reconciled against persisted records.
-- **Expected:** Record p95 latency, request counts, unexpected server errors, environment, tested commit, and committed registration outcomes. Proposed target is p95 at most 2 seconds with zero unexpected server errors only if team review accepts that D-12 target. If not accepted, record measurements as exploratory and do not claim the proposed threshold passed. This test does not add a new summary-endpoint performance target.
+- **Expected:** Record p95 latency, request counts, unexpected server errors, environment, tested commit, and committed registration outcomes. The accepted D-12 target is p95 at most 2 seconds with zero unexpected server errors. Evaluate results against that target without changing thresholds. This test does not add a new summary-endpoint performance target or accept the full F-08 contract.
 - **AC mapping:** Sprint 3 system verification, NFR-07, SR-06; not an AC-F08 criterion.
 
 ## 12. Sprint 3 feature and system-responsibility coverage
@@ -265,7 +265,7 @@ The Feature Inventory lists F-08 as the only Sprint 3 feature. The SRS Sprint 3 
 | SR-03 | Accessible Workflow State and Error Communication | F-08 loading, empty, failure, retry, refresh, keyboard, and responsive behavior; TEST-F08-06/07 plus final manual viewport walkthrough. |
 | SR-04 | Traceable Contracts and Reproducible Verification | Maintain approved contract version, AC/STS-to-executed-result links, tested SHA, substantive peer review, and release record. Approval is not yet evidenced. |
 | SR-05 | Deployment Readiness, Configuration, and Secret Safety | Existing shared responsibility from Lab 5; no new F-08 configuration or secret is proposed. Exact release/deployment evidence remains in the integrated release work, not a new feature contract. |
-| SR-06 | Reproducible Performance Engineering | NFR-07 keeps its existing F-03 operation set and proposed workload. D-12 target approval and TEST-SR06-01 remain outstanding; F-08 adds no performance target. |
+| SR-06 | Reproducible Performance Engineering | NFR-07 retains the F-03 operation set and workload. Phase 3 completed TEST-SR06-01 against a separate disposable local PostgreSQL 16 database; results and limits are recorded in [FD-04 evidence](fd-04-security-business-rules-nfr-evidence.md#32-phase-3-disposable-postgresql-performance-verification). F-08 adds no performance target and this local run is not Cloud Run evidence. |
 
 ## 13. Definition of Done
 
@@ -293,7 +293,7 @@ The Feature Inventory lists F-08 as the only Sprint 3 feature. The SRS Sprint 3 
 | REVIEW-F08-01 | Pending | Student 1 reviews the full contract and test design; record reviewer findings and dispositions. | Student 1; 2026-11-28 |
 | DEP-F08-01 | Pending | Record formal Sprint 2 release acceptance or a team-approved decision on the Sprint 3 dependency. | Release owners; 2026-11-29 |
 | DEP-F08-02 | Pending | Confirm the team-approved integration target and its CI coverage. A local `sprint-3-staging` ref existed at FD-01 start, but the PR workflow has no matching CI target and remote base was not verified. | Team; before integration |
-| DEC-SR06-01 / D-12 | Proposed | Confirm or revise the NFR-07 target before using it as a pass/fail threshold. | Team; before measurement, target 2026-12-08 |
+| DEC-SR06-01 / D-12 | Accepted for the stated NFR-05/NFR-07/NFR-08 targets; explicit teammate confirmation recorded | Use the NFR-07 p95 ≤2s and zero unexpected 5xx target as a pass/fail threshold for TEST-SR06-01. The requestor reported an offline agreement dated 2026-12-04; @Ttime52 explicitly confirmed the targets in PR #104 on 2026-12-05. Phase 3 met the local workload thresholds; no F-08 feature or full-contract acceptance is implied. | Offline agreement reported 2026-12-04; GitHub confirmation and local benchmark 2026-12-05; deployed-performance verification remains outside scope |
 | RISK-F08-01 | Open | Separate F-08 data correctness from data-retention duration: Q-10 applies only to synthetic project/assessment data; production policy remains separate. | Team; before any production use |
 
 Full-feature acceptance and release integration remain gated until REVIEW-F08-01, DEP-F08-01, and DEP-F08-02 have recorded dispositions and the remaining F-08 verification is complete. FD-01 completed the summary UI but does not close those gates.
@@ -309,6 +309,7 @@ Full-feature acceptance and release integration remain gated until REVIEW-F08-01
 | 0.5 | 2026-11-27 | Draft - D-10/BR-18 approved; review disposition and full feature acceptance pending | Recorded the requestor's approval of the D-10/BR-18 proposal, including lifecycle/no-export scope, cancelled-record and active-only calculations, one-decimal rate, zero-active API null/UI N/A, consistent committed snapshot, and owner authorization. Recorded the requestor's review of the implementation, contract, tests, and documentation. Updated linked status records. No F-08 contract, feature, or release acceptance is inferred. |
 | 0.6 | 2026-12-03 | Draft - FD-01 summary UI implemented; peer review, database/browser verification, and full feature acceptance pending | Integrated Organizer summary metrics with the existing summary API; added loading/error/retry/refresh, N/A rate, session-expiry handling, and post-check-in refresh. Recorded RED/GREEN and verification limits in [FD-01 completion](fd-01-completion.md). D-10/BR-18 remain accepted policy; AC/STS and contract remain draft. No PR was opened and no remote integration/release is claimed. |
 | 0.7 | 2026-12-04 | Draft - TEST-F08-04 verification method agreed; overall contract and feature acceptance pending | Recorded @Ttime52's explicit agreement on PR #102 that single-statement PostgreSQL MVCC inspection plus deterministic uncommitted-write isolation, post-commit refresh, and committed lifecycle-concurrency evidence satisfy TEST-F08-04 for the current single-SELECT implementation. The separately synchronized commit-during-read timing experiment was not executed and is not required under this agreed procedure. Preserved the snapshot consistency invariant and the REPEATABLE READ requirement for any future multi-statement implementation. This decision changes only the verification method for TEST-F08-04; it does not accept the entire F-08 contract, its other AC/STS, the feature, or release. Agreement by @Ttime52 on 2026-12-04: [PR #102 comment](https://github.com/Ttime52/EventCheck/pull/102#issuecomment-7406787217). |
+| 0.8 | 2026-12-05 | Draft - D-12 performance target decision reflected; overall contract and feature acceptance pending | Updated only the cross-cutting TEST-SR06-01/D-12 status to reflect the requestor-confirmed 2026-12-04 team agreement recorded in the SRS: NFR-07 targets are accepted for measurement. The teammate identity, exact channel, and underlying conversation were not supplied or independently inspected. At the time this revision was prepared, the workload had not run because the original isolated DB contained pre-existing rows. A subsequent Phase 3 execution on 2026-12-05 used a separate disposable PostgreSQL 16 environment; its results are recorded in FD-04 evidence and do not alter this contract's draft status. This revision does not alter F-08 product behavior, accept the F-08 contract/feature, or change any AC/STS. |
 
 ## 16. 2026-11-27 checkpoint implementation and execution record (historical)
 
@@ -323,7 +324,7 @@ The following is a local implementation result on `feature/f08-registration-atte
 | TEST-F08-05 | PASS, 1/1 PostgreSQL API test in `src/f08.integration.test.ts` | Anonymous, Participant, non-owner, malformed/nonexistent ID, expired, and revoked-session outcomes; owner-concealing 404s; no summary data in denials; Event/Registration/Attendance rows remain unchanged. | Student 1 review remains pending. |
 | TEST-F08-06 | NOT RUN | No client UI code was added. | Loading/error/retry/refresh/accessibility/N/A rendering is open. |
 | TEST-F08-07 | NOT RUN | No Playwright F-08 workflow was added. | Real UI lifecycle and reload coverage is open. |
-| TEST-SR06-01 | NOT RUN | No NFR-07 workload or performance threshold measurement was run. | D-12 remains Proposed; this test still targets only the SRS/F-03 operations. |
+| TEST-SR06-01 | NOT RUN at the 2026-11-27 checkpoint | No NFR-07 workload or performance-threshold measurement had been run at that historical checkpoint. | D-12 was not yet recorded there; later decision and Phase 3 execution are recorded in the SRS and FD-04 evidence. |
 
 The new F-08 cases were also included in `npm.cmd run test:integration --workspace server` against the isolated PostgreSQL target. **Result: 90/90 PostgreSQL integration tests passed**, including the existing F-01 to F-07/server provisioning suites and F-08's 3 tests; the F-06 built-API restart verification passed. One F-07 controlled-failure case intentionally logs its injected error while its test passes. The integration command built the server before running suites. Additional commands passed: `npm.cmd run typecheck` (server and client), `npm.cmd run build` (server and client), and `npm.cmd run prisma:validate`.
 
@@ -340,11 +341,11 @@ The first PostgreSQL fixture attempt failed before assertions because it attempt
 | AC-F08-05 | VERIFIED for the tested API behavior; acceptance pending | TEST-F08-05 passes direct role/session/owner-concealment cases. Peer review and integrated UI path remain open. |
 | AC-F08-06 | VERIFIED against draft wording; acceptance pending | Meaningful database-backed workflow is implemented and TEST-F08-02 passes on source commit `25664f864a5b70a2d6fc1675c0c663a61a0d80bd`. The AC remains draft and unaccepted until review. |
 
-## 17. FD-01 implementation and current verification status
+## 17. FD-01 implementation and verification status (historical checkpoint)
 
 FD-01 completed the summary UI integration at `e1cb13dae57bc20bd2547624d4f898e2d6428843`. The component uses the summary endpoint for all aggregate display values, retains separate registration/attendance requests for attendee rows and check-in controls, hides values while loading or after an error, supports retry and refresh, renders the approved zero-active `N/A`, and refreshes after check-in. The component suite covers those outcomes. The UI implementation did not modify the API or database schema.
 
-The current full root unit run passed, along with typecheck, build, and Prisma validation. Its server database integration cases were skipped. Earlier isolated PostgreSQL evidence at `25664f8` remains historical and was not rerun at the FD-01 commit. No F-08 browser lifecycle test or manual 1280px/390px viewport review was completed. See [FD-01 completion](fd-01-completion.md) for the gap matrix, RED/GREEN record, command results, and handoff. The feature remains unaccepted pending contract review, database/browser/concurrency coverage, integration target/dependency decisions, and release verification.
+The preceding statements record only the FD-01 checkpoint: its root unit run passed with database integration cases skipped, and its 1280px/390px manual review had not been performed. Later evidence supersedes those execution-status statements without changing this historical record: TEST-F08-04 and the F-08 PostgreSQL suite passed on clean commit `25748081792ccc8ccb1bc080181224728899a2b2` (F-08 7/7; full integration 106/106), and TEST-F08-07 passed 3/3 repeats as part of the FD-03 recorded 31/31 Playwright run on review baseline `f70d8f5` plus uncommitted changes. See [FD-02 evidence](fd-02-concurrency-evidence.md), [FD-03 evidence](fd-03-e2e-evidence.md), and the later [FD-04 evidence](fd-04-security-business-rules-nfr-evidence.md). The requestor confirms both reviewers passed the seven-step NFR-08 walkthrough; its underlying records were not independently inspected. The dedicated TEST-F08-03 API lifecycle sequence and F-08-specific manual evidence remain open; F-08 v0.8 remains Draft and the feature is not accepted.
 
 ## References
 
@@ -353,3 +354,5 @@ The current full root unit run passed, along with typecheck, build, and Prisma v
 - [System-Level SDS](../../system-sds.md) and [Sprint 3 progress/evidence](remaining-work.md).
 - [Group Work Specification](../../group_work_specs_v1.pdf), Section 8.2 page 10, Section 8.3 page 11, Section 7 page 9, and Deliverable 2 Part C page 12. This repository copy is labelled a draft for instructor review.
 - Accepted [F-05](../sprint-2/f-05-capacity-deadline.md), [F-06](../sprint-2/f-06-registration-cancellation.md), and [F-07](../sprint-2/f-07-organizer-check-in.md) contracts.
+
+**D-12 confirmation:** On 2026-12-05 at 08:19:54 UTC, [@Ttime52 agreed to the NFR-05/07/08 targets](https://github.com/Ttime52/EventCheck/pull/104#issuecomment-7434803196) and confirmed no extra F-08 summary performance target is required. The earlier offline agreement remains requestor-reported; this does not accept the F-08 contract.
