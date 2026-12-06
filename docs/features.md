@@ -14,7 +14,7 @@ No `F-*` identifiers existed in the repository before this inventory. The IDs be
 
 ## 2. Product feature inventory
 
-The approved allocation remains F-01 to F-04 in Sprint 1, F-05 to F-07 in Sprint 2, and F-08 in Sprint 3. Sprint 2 staging is the prior implementation baseline; current F-08 status includes FD-01 work on `feat/f08-registration-summary`. See [Sprint 2 AC verification](sprints/sprint-2/ac-verification.md) for the complete F-05/F-06/F-07 matrix.
+The approved allocation remains F-01 to F-04 in Sprint 1, F-05 to F-07 in Sprint 2, and F-08 in Sprint 3. Later FD-01 through FD-04 evidence is indexed in the [FD-06 final evidence and handoff](fd-06-final-evidence.md). Final-release verification remains pending under Issues #95, #98, and #99. See [Sprint 2 AC verification](sprints/sprint-2/ac-verification.md) for the F-05/F-06/F-07 matrix.
 
 | Feature ID | Feature | Scope and linked requirements | Assigned sprint | Dependencies | Contract |
 | --- | --- | --- | --- | --- | --- |
@@ -25,9 +25,11 @@ The approved allocation remains F-01 to F-04 in Sprint 1, F-05 to F-07 in Sprint
 | F-05 | Capacity and Registration Deadline Management | Owner edits to capacity/deadline and deadline eligibility; FR-10, extensions to FR-12/13/16, BR-02, BR-05, BR-09 to BR-11, BR-14/15 | Sprint 2 | F-01 to F-03; active registration count and server time | [Accepted v0.6 contract](sprints/sprint-2/f-05-capacity-deadline.md) |
 | F-06 | Registration Cancellation and Re-registration | Cancel own eligible registration, preserve history, release a place once, re-register after current checks; FR-14, FR-17/18, BR-03, BR-08/09, BR-11, BR-13/14 | Sprint 2 | F-03 and F-05; checked-in guard/lock order shared with F-07 | [Accepted v0.5 contract](sprints/sprint-2/f-06-registration-cancellation.md) |
 | F-07 | Organizer Check-in and Attendance Retrieval | Owner check-in during the event and authorized attendance reads; FR-19 to FR-21, BR-02 to BR-04, BR-11, BR-16/17 | Sprint 2 | F-01, F-04 to F-06; Attendance persistence and server time | [Accepted v0.5 contract](sprints/sprint-2/f-07-organizer-check-in.md) |
-| F-08 | Registration and Attendance Summaries | Organizer totals and attendance rate, including lifecycle history and zero-active behavior; FR-22/23, BR-02/09/18 | Sprint 3 | F-05 to F-07 and a consistent committed data view; D-10/BR-18 policy approved 2026-11-27 | [Draft v0.6 contract](sprints/sprint-3/f-08-registration-attendance-summary.md); peer review and feature acceptance pending |
+| F-08 | Registration and Attendance Summaries | Organizer totals and attendance rate, including lifecycle history and zero-active behavior; FR-22/23, BR-02/09/18 | Sprint 3 | F-05 to F-07 and a consistent committed data view; D-10/BR-18 policy approved 2026-11-27 | [Draft v0.8 contract](sprints/sprint-3/f-08-registration-attendance-summary.md); peer review and feature acceptance pending |
 
 ## 3. Implementation, test, and acceptance status
+
+**FD-06 status update:** The table below preserves its historical Sprint 1/Sprint 2 checkpoints. For the current eight-feature completion view, use the [FD-06 matrix](fd-06-final-evidence.md#feature-completion-matrix-part-a). FD-02, FD-03, and FD-04 supply additional scoped Sprint 3 evidence; #95 final UAT, #98 regression, and #99 deployment remain pending. A historical PASS is not a final-release PASS.
 
 `IMPLEMENTED`, `TESTED`, and `ACCEPTED` are separate states. A test run or staging merge does not alone record feature/release acceptance. The Issue 15 implementation/test source SHA is `107c93eafbc5c2afb29527336665a6d38269c478`; the current staging HEAD is merge commit `f08177c1cf4d9820846a72ef1fc1bcff55c9b96b`. Their tree diff is documentation-only. No Git release tags are present.
 
