@@ -12,7 +12,7 @@
 | Traceability | NFR-08 | Aggregate requestor-reported PASS could be mistaken for independently reviewed evidence | Author individual record exists; teammate individual record and metadata remain outstanding | VERIFICATION GAP | Mark individual-record verification INCOMPLETE; retain report provenance. |
 | Traceability | BR-07 unpublished state | Accepted requirement with limited negative testability | Schema enum has only `PUBLISHED` | IMPLEMENTATION GAP | Preserve requirement; flag absent state and follow-up disposition. |
 | F-08 contract | TEST-F08-04 | Option A agreed; v0.8 remains Draft | Single statement, uncommitted-write isolation, post-commit refresh, and lifecycle concurrency recorded at `2574808` | CONSISTENT | Preserve scoped PASS and REPEATABLE READ requirement for any future multi-statement design. |
-| Final release evidence | all requirements | Historical/local results exist | FD-05 final UAT NOT RUN; final regression and deployment evidence unavailable | VERIFICATION GAP | Leave final-release statuses pending under #95, #98, and #99. |
+| Final release evidence | all requirements | Historical/local results exist | FD-05 final UAT NOT RUN; Issue #95 reopened for independent UAT, defect retesting and stakeholder acceptance; final regression and deployment evidence unavailable | VERIFICATION GAP | Leave final-release statuses pending under #95, #98, and #99. |
 
 ## Feature completion matrix (Part A)
 
@@ -53,11 +53,15 @@ Implementation describes the repository source; verification describes recorded 
 
 The [schema](../server/prisma/schema.prisma) has User, Session, Event, Registration and Attendance models. Seven ordered [migrations](../server/prisma/migrations/) back the constraints. The [SDS](system-sds.md) records API, middleware, transaction and deployment design. Its Cloud Run/Cloud SQL design is not FD-09 deployment verification.
 
+## Issue #96 closure scope and final evidence update slots
+
+Issue #96 owns the FD-06 documentation baseline, consistency audit and explicit pending-evidence handoff. Review of the documentation may proceed before #95, #98 and #99 finish. Closing #96 would not establish final Part C verification or product acceptance; the exact-release evidence must be inserted into the traceability and final PDF records after the owning issues complete. The [scope clarification](https://github.com/Ttime52/EventCheck/issues/96#issuecomment-7454364098) is recorded on the issue.
+
 ## Final evidence update slots and appendix index
 
 | Evidence slot | Responsible issue | Current state | Required final insertion |
 | --- | --- | --- | --- |
-| Independent UAT and defect retest | #95 / FD-05 | NOT RUN on final release | Tester, browser/version, deployed SHA/revision, case results, defect disposition and acceptance decision in [FD-05 ledger](uat/final-delivery/execution-records.md). |
+| Independent UAT, applicable defect retest and stakeholder acceptance | #95 / FD-05 (reopened) | NOT RUN on final release | Tester, browser/version, deployed SHA/revision, case results, defect disposition and acceptance decision in [FD-05 ledger](uat/final-delivery/execution-records.md). |
 | Final automated regression and CI | #98 / FD-08 | PENDING | Exact committed SHA, CI run, test counts, failures, artifact links and requirement-row updates. |
 | Final deployment and persistence | #99 / FD-09 | PENDING | Release SHA/tag, image digest, Cloud Run revision, Cloud SQL migration/persistence checks and rollback evidence. |
 | Product DoD and reproducibility | FD-10 | PENDING | Reproduction steps and acceptance checks against the exact final source/release. |
