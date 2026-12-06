@@ -1,5 +1,7 @@
 # EventCheck Requirements Traceability Matrix
 
+**FD-05 final UAT supplement:** The [final UAT plan](uat/final-delivery/README.md), [independent execution ledger](uat/final-delivery/execution-records.md), [defect register](uat/final-delivery/defect-register.md), and [requirement-to-result report](uat/final-delivery/acceptance-report.md) preserve Lab 6 history and map the final FR/BR/NFR scope to stable UAT IDs. All 15 final-release cases are currently NOT RUN; no final deployed SHA or independent acceptance is recorded. These UAT statuses do not replace the automated/developer evidence in this matrix.
+
 ## 1. Scope and evidence conventions
 
 This matrix traces every SRS baseline FR (23), BR (18), and important NFR (12) to a feature or system responsibility, sprint, AC/STS where defined, actual source tests/measurement, execution status, tested version, and remaining gap. Requirement IDs are unchanged. Full F-05/F-06/F-07 AC-by-AC results are in the [Sprint 2 AC Verification Matrix](sprints/sprint-2/ac-verification.md).
