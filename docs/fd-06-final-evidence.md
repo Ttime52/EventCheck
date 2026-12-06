@@ -10,7 +10,7 @@
 | SDS | opening status; F-08; NFR paragraph | FD-01 branch and pending PostgreSQL run; D-12 described as proposed | FD-02 clean-commit F-08 integration; FD-03 E2E; FD-04 target decision and local measurements | OUTDATED | Updated source/evidence status and release limitation. |
 | Feature inventory | F-08 contract link | Draft v0.6 | Contract revision history reaches Draft v0.8 | OUTDATED | Corrected link label; retained acceptance gate. |
 | Traceability | NFR-08 | Aggregate requestor-reported PASS could be mistaken for independently reviewed evidence | Author individual record exists; teammate individual record and metadata remain outstanding | VERIFICATION GAP | Mark individual-record verification INCOMPLETE; retain report provenance. |
-| Traceability | BR-07 unpublished state | Accepted requirement with limited negative testability | Schema enum has only `PUBLISHED` | IMPLEMENTATION GAP | Preserve requirement; flag absent state and follow-up disposition. |
+| Traceability | BR-07 unpublished state | Accepted D-04 combined create-and-publish model | Schema enum has only `PUBLISHED`; an unpublished stored Event cannot be represented | ACCEPTED MODEL LIMITATION: NEGATIVE TEST NOT RUN | Preserve BR-07 and the accepted combined workflow; keep the unpublished-state negative scenario NOT RUN and record its explicit disposition in [traceability](traceability.md). Do not infer a PASS from published-state tests. |
 | F-08 contract | TEST-F08-04 | Option A agreed; v0.8 remains Draft | Single statement, uncommitted-write isolation, post-commit refresh, and lifecycle concurrency recorded at `2574808` | CONSISTENT | Preserve scoped PASS and REPEATABLE READ requirement for any future multi-statement design. |
 | Final release evidence | all requirements | Historical/local results exist | FD-05 final UAT NOT RUN; Issue #95 reopened for independent UAT, defect retesting and stakeholder acceptance; final regression and deployment evidence unavailable | VERIFICATION GAP | Leave final-release statuses pending under #95, #98, and #99. |
 
@@ -56,6 +56,8 @@ The [schema](../server/prisma/schema.prisma) has User, Session, Event, Registrat
 ## Issue #96 closure scope and final evidence update slots
 
 Issue #96 owns the FD-06 documentation baseline, consistency audit and explicit pending-evidence handoff. Review of the documentation may proceed before #95, #98 and #99 finish. Closing #96 would not establish final Part C verification or product acceptance; the exact-release evidence must be inserted into the traceability and final PDF records after the owning issues complete. The [scope clarification](https://github.com/Ttime52/EventCheck/issues/96#issuecomment-7454364098) is recorded on the issue.
+
+**Requirement-to-evidence audit assignment:** Issue #96 / FD-06 owns validation of each baseline FR, BR, NFR and applicable SR against its approved AC/STS, actual executed test assertion or measurement, result, tested version, and evidence reference in the [traceability matrix](traceability.md). Mark any unmapped or unexecuted assertion INCOMPLETE or NOT RUN before FD-06 documentation review is closed. Issue #98 supplies the exact-final-commit regression and CI outcomes for those rows; #95 supplies independent UAT outcomes; #99 supplies deployed-release identity and persistence results. FD-06 incorporates those later records into the final evidence update without treating the present documentation review as final product acceptance.
 
 ## Final evidence update slots and appendix index
 
