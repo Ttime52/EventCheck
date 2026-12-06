@@ -1,20 +1,20 @@
 # EventCheck System-Level Software Design Specification
 
 **Project:** EventCheck — Event Registration and Attendance System
-**Snapshot:** 2026-12-03
-**Current working branch / commit:** `feat/f08-registration-summary` at `e1cb13dae57bc20bd2547624d4f898e2d6428843`
+**Snapshot:** 2026-12-06 documentation audit; source baseline includes `sprint-3-staging` at `9260568` and FD-05 documentation at `59658f2`
+**Evidence rule:** Local, staging, historical deployed, and final-release results are distinct; see [FD-06 evidence handoff](fd-06-final-evidence.md).
 **Prior integrated implementation/test SHA:** `107c93eafbc5c2afb29527336665a6d38269c478`
 **Release status:** Sprint 1 has an accepted candidate; Sprint 2 is implemented, tested and staging-integrated, but a formal release acceptance/deployment record is not present.
 
 ## 1. Purpose, scope, and status conventions
 
-This SDS describes the integrated Sprint 2 baseline plus the F-08 summary UI/API work on `feat/f08-registration-summary`. It uses actual technology, route, model, and migration names from the repository. It distinguishes accepted requirements and contracts from implemented behavior and executed evidence. FD-01's summary UI is implemented and component-tested; current PostgreSQL integration, peer review, feature acceptance, merge, and release verification are not recorded.
+This SDS describes the integrated Sprint 3 source design, including the F-08 summary UI/API and Lab 7 session amendment. It uses actual technology, route, model, and migration names from the repository. FD-01 through FD-04 supply scoped implementation and local verification evidence. Final regression, independent UAT, deployment verification, peer review, and full F-08 acceptance remain pending under their follow-up Issues.
 
 | Scope | Current status |
 | --- | --- |
 | F-01 to F-04 | Accepted Sprint 1 increment; regression was included in Issue 15. The accepted candidate is `da3fa630be862955c973cc9e0c8cddcc5e1dcd6e`. |
 | F-05 to F-07 | Accepted contracts; implementation is integrated in `sprint-2-staging`; Issue 15 reports their AC verification passing on `107c93e`. Issue 17 still owns release-candidate verification and acceptance. |
-| F-08 | The Organizer summary panel consumes the owner-scoped `/summary` API for aggregate values. FD-01 commit `e1cb13d` passes the current client suite (38/38), typecheck, build, and Prisma validation. Current PostgreSQL integration was skipped; earlier API unit/PostgreSQL evidence at `25664f8` is historical. D-10/BR-18 are approved; peer review, formal disposition, and feature acceptance remain pending. |
+| F-08 | The Organizer summary panel consumes the owner-scoped `/summary` API. FD-02 clean-commit PostgreSQL evidence at `2574808` passed the F-08 suite 7/7 and full integration 106/106; FD-03 Playwright 31/31 used `f70d8f5` plus uncommitted changes. TEST-F08-04 passed under agreed Option A. D-10/BR-18 are approved; v0.8 contract review, feature acceptance, and final-release checks remain pending. |
 
 The SRS is authoritative for behavior, rules, IDs, and sprint allocation. The Feature Inventory gives implementation/test/acceptance status; the Traceability Matrix maps requirements to evidence. Feature contracts define accepted APIs, ACs, and STSs. Issue 15 contains the actual Sprint 2 execution record. See [Deliverable 2 evidence map](deliverable-2-evidence-map.md) for the PDF navigation plan.
 
@@ -161,7 +161,7 @@ Input is validated at the API boundary and transaction/service layer where state
 | Capacity/deadline edit | Lock Event; verify owner/state/time, active count and deadline; update only after all checks. | F-05 `TEST-F05-10/11`; lock evidence describes at least one observed PostgreSQL blocker and final committed invariants. |
 | Cancellation | Lock Event then Registration, check Attendance and start boundary, update lifecycle atomically. | F-06 `TEST-F06-11/13/14` and F-07 shared race tests. |
 | Check-in | Lock Event then Registration, validate eligibility/window and insert Attendance atomically; unique constraint prevents second row. | F-07 `TEST-F07-05/09/10`. |
-| F-08 summary API | One parameterized PostgreSQL SELECT supplies Event capacity and all aggregate counts from one statement snapshot; no writes or locks. | TEST-F08-02/05 passed in an earlier isolated PostgreSQL run; not rerun in FD-01. Summary UI integration and component tests are current. A coordinated concurrent-writer experiment, browser review, and independent review remain open. |
+| F-08 summary API | One parameterized PostgreSQL SELECT supplies Event capacity and all aggregate counts from one MVCC statement snapshot; no writes or locks. A future multi-statement implementation requires REPEATABLE READ. | FD-02 clean-commit TEST-F08-04 passed under agreed Option A: query inspection, uncommitted-write isolation, post-commit refresh, and committed lifecycle concurrency. FD-03 browser run used a dirty baseline. Draft contract disposition, final regression, independent UAT and deployment remain open. |
 
 The lock tests do not overclaim what PostgreSQL observed: the Issue 15 supplemental F-06 test saw at least one backend blocked by the test holder while all launched HTTP promises remained pending. It does not establish that every request transaction was waiting in PostgreSQL.
 
@@ -189,7 +189,7 @@ This SDS preserves the SRS IDs and maps architectural areas as follows:
 Open or pending decisions/evidence:
 
 - D-10/BR-18 F-08 summary definitions were approved on 2026-11-27. Draft contract v0.6 and the FD-01 UI are present. Current component tests pass; earlier API/PostgreSQL tests are historical. Formal review disposition, lifecycle/concurrency/browser work, and release integration remain pending. See [FD-01 completion](sprints/sprint-3/fd-01-completion.md).
-- D-12's numeric performance and viewport targets remain proposed; no quantitative NFR-07 run is recorded.
+- D-12's NFR-05, NFR-07, and NFR-08 targets were confirmed for measurement in PR #104. FD-04 records finite local concurrency campaigns and a local PostgreSQL performance run; neither is deployed-release measurement. The two-reviewer NFR-08 result is requestor-reported, while the teammate's individual record and execution metadata remain pending.
 - The current enum has no unpublished Event state; Sprint 1 records this as an accepted limitation, so unpublished-state negative behavior is not demonstrated by this schema.
 - Current Sprint 2 release acceptance and GCP deployment status are not established by passing tests, a staging merge, or historical Lab 5 deployment.
 - Sprint 1 UAT template results remain NOT RUN; Lab 6/7 findings were not found in inspected refs. See the [continuity and change register](sprints/sprint-2/continuity-and-change-register.md).

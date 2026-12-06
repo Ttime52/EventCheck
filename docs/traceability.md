@@ -1,6 +1,6 @@
 # EventCheck Requirements Traceability Matrix
 
-**FD-05 final UAT supplement:** The [final UAT plan](uat/final-delivery/README.md), [independent execution ledger](uat/final-delivery/execution-records.md), [defect register](uat/final-delivery/defect-register.md), and [requirement-to-result report](uat/final-delivery/acceptance-report.md) preserve Lab 6 history and map the final FR/BR/NFR scope to stable UAT IDs. All 15 final-release cases are currently NOT RUN; no final deployed SHA or independent acceptance is recorded. These UAT statuses do not replace the automated/developer evidence in this matrix.
+**FD-06 evidence and final-release handoff:** The [FD-06 audit](fd-06-final-evidence.md) records the feature completion matrix, NFR result provenance, gap analysis, approved changes, and pending #95/#98/#99 evidence slots. Final-release verification for all 23 FR, 18 BR, and 12 NFR remains INCOMPLETE. **FD-05 final UAT supplement:** The [final UAT plan](uat/final-delivery/README.md), [independent execution ledger](uat/final-delivery/execution-records.md), [defect register](uat/final-delivery/defect-register.md), and [requirement-to-result report](uat/final-delivery/acceptance-report.md) preserve Lab 6 history and map the final FR/BR/NFR scope to stable UAT IDs. All 15 final-release cases are currently NOT RUN; no final deployed SHA or independent acceptance is recorded. These UAT statuses do not replace the automated/developer evidence in this matrix.
 
 ## 1. Scope and evidence conventions
 
@@ -99,9 +99,9 @@ Coverage totals mean each requirement is assigned a feature/responsibility and s
 - FR-22/23 and BR-18 have FD-01 UI component evidence and clean-commit PostgreSQL evidence at `25748081792ccc8ccb1bc080181224728899a2b2`. TEST-F08-04 passes under the agreed verification procedure; its separate commit-during-read timing experiment was not executed and is not required. D-10/BR-18 policy was accepted on 2026-11-27; Option A is a scoped TEST-F08-04 method agreement, not full contract acceptance. Other lifecycle, browser, peer-review, and release checks remain open.
 - F-05 and F-07 dedicated application restart checks are recorded on `b9df85c`, not repeated in the Issue 15 final run; F-06 restart passed on `107c93e`.
 - NFR-05's enumerated D-12 concurrency campaigns are recorded as passed finite local runs in [FD-04 evidence](sprints/sprint-3/fd-04-security-business-rules-nfr-evidence.md); they do not prove every possible schedule. No separate generic "snapshot experiment" is claimed.
-- NFR-07 has a passing local disposable-PostgreSQL performance measurement under the recorded D-12 workload; it is not Cloud Run performance evidence. NFR-08's two-reviewer keyboard/viewport walkthrough passed according to the requestor; underlying records were not independently inspected.
+- NFR-07 has a passing local disposable-PostgreSQL performance measurement under the recorded D-12 workload; it is not Cloud Run performance evidence. NFR-08's two-reviewer keyboard/viewport walkthrough was reported as passed by the requestor; the teammate individual record and execution metadata remain pending under #100.
 - Lab 5's Cloud Run evidence is historical. Sprint 2 has no deployed-candidate revision/image evidence in this checkout.
-- Sprint 1 UAT execution template on `sprint-1-staging` is `NOT RUN`; Lab 6/7 findings were not found in inspected refs.
+- Sprint 1 UAT template status and Lab 6/7 historical evidence are separate. Lab 6 retest results and Lab 7 staging regression are recorded in this repository; final-release FD-05 UAT remains NOT RUN under #95.
 - PR #61 merge confirms staging integration. It does not establish a Sprint 2 release tag, release acceptance, or deployment. Issue 17 owns that evidence.
 
 ## 6. Approved requirement changes carried forward
