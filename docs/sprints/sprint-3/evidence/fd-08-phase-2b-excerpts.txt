@@ -1,0 +1,46 @@
+FD-08 Phase 2/2B sanitized local output excerpts
+Execution dates: 2026-12-07 ICT. Baseline HEAD e5378d22a6cc7a280b1e3424f692f053aa945933; working tree dirty. Phase 2B final F-02 source SHA-256 6fb9435ef62263986e46cba0adbadfa3dfb7a3a04191a185a02b732f8aadca92.
+
+Phase 2 guarded integration: selected excerpts from three suites; the separately recorded full run total was 107 tests across 11 suites:
+Database guard passed (.env E2E_DATABASE_URL); connected identity: eventcheck_test/public.
+Tests  17 passed (17)
+Tests  7 passed (7)
+Tests  4 passed (4)
+TEST-F06-07 restart verification passed: Participant list/detail and Organizer history retained the same cancelledAt after API restart.
+
+Phase 2 F-07 restart:
+Database guard passed (.env E2E_DATABASE_URL); connected identity: eventcheck_test/public.
+TEST-F07-08 restart verification passed
+
+Phase 2B targeted publication:
+F02 fixture removed: 4f8535e2-21d9-4292-9c8e-3aa960ab3d5a
+  1 passed (2.5s)
+
+Phase 2B full F-02 file:
+F02 fixture removed: f6003fe5-2cca-44cc-91f2-f4076e0f17cf
+  5 passed (5.4s)
+
+Phase 2B full Playwright:
+F02 fixture removed: 594e88da-6c02-4fcc-bbb2-ffb5eaf46391
+  31 passed (15.4s)
+
+Phase 2B intentionally injected assertion failure, subsequently removed:
+EXIT 1
+F02 fixture removed: 2e7c0250-9e28-4cf3-b248-e39926c0032f
+Error: FD08 controlled cleanup failure
+Expected: 2
+Received: 1
+1 failed
+Domain counts before and after: 108 Events / 12 Registrations / 1 Attendance; 0 added or removed domain IDs.
+
+Phase 2B disposable container output:
+migration_exit=0 migrations_applied= 7
+/health HTTP 200 body {"status":"ok"}
+/api/ready HTTP 200 body {"status":"ready"}
+/ HTTP 200
+/api/v1/events HTTP 200
+isolated_db_identity_and_migrations: fd08_smoke|public; 7
+startup_logs_error_keyword= False
+run_owned_cleanup= PASS
+
+Workflow syntax check: .github/workflows/ci-docker.yml and deploy.yml parsed successfully with Ruby YAML. The Sprint 3 PR branch is listed in ci-docker.yml; the CI PostgreSQL and E2E URL both identify 127.0.0.1:5433/eventcheck_test?schema=public. GitHub Actions execution is not claimed.

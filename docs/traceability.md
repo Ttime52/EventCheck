@@ -17,6 +17,8 @@ This matrix traces every SRS baseline FR (23), BR (18), and important NFR (12) t
 
 The values below transcribe repository evidence; no application tests were run for this documentation update. Issue 17 must repeat the required regression on its exact release candidate. Each test file is named explicitly; detailed executed test names and outputs are in linked evidence.
 
+**FD-08 assertion audit:** The [59-ID working inventory](sprints/sprint-3/fd-08-assertion-level-traceability.md) has 59 reconciled audit dispositions; scoped verification gaps remain, and exact final-release execution is NOT RUN.
+
 ## 2. Functional requirements
 
 | Requirement / concise description | Feature / responsibility | Sprint | AC / planned TEST IDs | Actual executed test / result / tested version | Implementation / execution status and gap |
