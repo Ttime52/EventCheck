@@ -83,15 +83,15 @@ The repository explicitly records **OpenAI Codex** assistance. The formerly cite
 | --- | --- | --- | --- |
 | Requirements/design | Repository/specification review and contract drafting | Team decides policies and reviews PRs; #4, #85 and #102 show substantive human decisions. | [Sprint 3 disclosure](sprints/sprint-3/remaining-work.md), linked PR reviews |
 | Code/tests/debugging | F-08 API/test and UI assistance recorded in Sprint 3; OBS-03 local Codex RED/GREEN run | PR authors/reviewers inspect changes; actual tests and their versions are recorded separately. Owner-supplied results are not rebranded as Codex executions. | [Sprint 1 verification](sprints/sprint-1/verification-results.md) (test evidence, not AI-use proof), [OBS-03](labs/lab-06/evidence/obs-03/README.md), [FD-02](sprints/sprint-3/fd-02-concurrency-evidence.md) |
-| Documentation and FD-07 | AI-assisted drafting and evidence reconciliation | Both students must verify attribution, omissions, rubric mapping and final submission; PR review provides a recorded check only after it occurs. | This report and [#97](https://github.com/Ttime52/EventCheck/issues/97) |
+| Documentation and FD-07 | AI-assisted drafting and evidence reconciliation | Both students confirmed their attributed contributions and AI-use declaration in PR #107; final approval, rubric mapping and submission review remain separate. | This report and [#97](https://github.com/Ttime52/EventCheck/issues/97) |
 
-No official course-specific AI declaration template or the previously cited Sprint 1 release-report file was found in the inspected branch. If the team has one outside the repository, its required form should replace this section in the final PDF. Human review of this FD-07 report is **PENDING**.
+No official course-specific AI declaration template or the previously cited Sprint 1 release-report file was found in the inspected branch. If the team has one outside the repository, its required form should replace this section in the final PDF. Both students' individual contribution and AI-use declarations are **CONFIRMED** in the PR discussion: [KwanchanokThungsuk confirmation](https://github.com/Ttime52/EventCheck/pull/107#issuecomment-7457510134) and [Ttime52 confirmation](https://github.com/Ttime52/EventCheck/pull/107#issuecomment-7459378569). Final PR approval and merge remain separate.
 
 **OBS-03 attribution:** Kwanchanok authored the PR #68 application fix and recorded local RED/GREEN checks in the [OBS-03 evidence](labs/lab-06/evidence/obs-03/README.md). The independent UAT team later executed and reported the deployed retest in the [Lab 6 report](labs/lab-06/independent-uat-retest.md); that independent testing is not attributed to the fix author.
 
 ## Issue #97 closure and final PDF evidence handoff
 
-Issue #97 may close after the engineering-history baseline is reviewed and merged **only after both students confirm their attributed contributions and the AI-use declaration** in the PR or issue record. These confirmations are PENDING. Closure of #97 would not establish final PDF assembly, independent UAT (#95), exact-release regression (#98), deployment (#99), or product acceptance.
+Issue #97 may close after the engineering-history baseline is reviewed and merged **only after both students confirm their attributed contributions and the AI-use declaration** in the PR or issue record. The agreed confirmation condition is **CONFIRMED** by [KwanchanokThungsuk confirmation](https://github.com/Ttime52/EventCheck/pull/107#issuecomment-7457510134) and [Ttime52 confirmation](https://github.com/Ttime52/EventCheck/pull/107#issuecomment-7459378569). Final approval and merge remain pending. Closure of #97 would not establish final PDF assembly, independent UAT (#95), exact-release regression (#98), deployment (#99), or product acceptance.
 
 ## Final PDF assessment map and evidence handoff
 
@@ -99,8 +99,8 @@ Issue #97 may close after the engineering-history baseline is reviewed and merge
 | --- | --- | --- |
 | Part B (15 points): history across all three sprints | Timeline and Git/PR examples above | Select readable excerpts and assign final PDF page references in FD-11. |
 | Part B: two reviewed Issue/PR chains from different sprints | Sprint 1 #18 and Sprint 3 #102 are selected; review/follow-up/merge records linked above. | Include branch, author/reviewer, dated review, staging/release distinction in PDF; final release reference PENDING #99. |
-| Part B: both students' meaningful participation | Separate area-by-area evidence above | Both students should verify their own and each other's attribution; official IDs/roster PENDING private course handoff. |
-| Part B: brief AI-use declaration | Recorded disclosures and scoped statement above | Human review and any official template PENDING. |
+| Part B: both students' meaningful participation | Separate area-by-area evidence above | Both individual contribution confirmations CONFIRMED in PR #107; official IDs/roster PENDING private course handoff. |
+| Part B: brief AI-use declaration | Recorded disclosures and scoped statement above | Both individual confirmations CONFIRMED in PR #107; any official template and final PDF assembly remain pending. |
 | Part C final traceability | [FD-06](fd-06-final-evidence.md) | Exact-release assertion/result update PENDING #96/#98. |
 | Part D UAT, regression, deployment | [FD-05](uat/final-delivery/README.md), [FD-04](sprints/sprint-3/fd-04-security-business-rules-nfr-evidence.md) | Independent UAT #95 NOT RUN; final regression #98 PENDING; deployment #99 PENDING; DoD/debt FD-10 PENDING. |
 
