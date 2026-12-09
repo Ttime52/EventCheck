@@ -58,6 +58,7 @@ describe.skipIf(!isolatedDatabase)("F-02 event publishing API against isolated P
 
   it("TEST-F02-02/07/13: creates one owned published event and retrieves it from a fresh database client", async () => {
     const organizerCookie = await login(organizerALogin);
+    const organizer = await prisma.user.findUniqueOrThrow({ where: { loginIdentifier: organizerALogin } });
     const before = await ownedFixtureCount();
     const created = await request(app).post("/api/v1/events").set(origin).set("Cookie", organizerCookie).send(validPayload("persistence"));
 
@@ -73,7 +74,7 @@ describe.skipIf(!isolatedDatabase)("F-02 event publishing API against isolated P
     const eventId = created.body.data.event.id as string;
     expect(await ownedFixtureCount()).toBe(before + 1);
     const stored = await prisma.event.findUnique({ where: { id: eventId } });
-    expect(stored).toMatchObject({ organizerId: expect.any(String), title: `${runId} University Event persistence`, capacity: 1, publicationState: "PUBLISHED" });
+    expect(stored).toMatchObject({ organizerId: organizer.id, title: `${runId} University Event persistence`, capacity: 1, publicationState: "PUBLISHED" });
 
     const freshClient = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL! } } });
     try {
