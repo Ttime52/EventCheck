@@ -59,6 +59,8 @@ Issue #96 owns the FD-06 documentation baseline, consistency audit and explicit 
 
 **Requirement-to-evidence audit assignment:** Issue #96 / FD-06 owns validation of each baseline FR, BR, NFR and applicable SR against its approved AC/STS, actual executed test assertion or measurement, result, tested version, and evidence reference in the [traceability matrix](traceability.md). Mark any unmapped or unexecuted assertion INCOMPLETE or NOT RUN before FD-06 documentation review is closed. Issue #98 supplies the exact-final-commit regression and CI outcomes for those rows; #95 supplies independent UAT outcomes; #99 supplies deployed-release identity and persistence results. FD-06 incorporates those later records into the final evidence update without treating the present documentation review as final product acceptance.
 
+The [FD-08 59-ID assertion audit](sprints/sprint-3/fd-08-assertion-level-traceability.md) has 59 reconciled audit dispositions with open scoped verification gaps; it does not establish final-release verification.
+
 ## Final evidence update slots and appendix index
 
 | Evidence slot | Responsible issue | Current state | Required final insertion |
