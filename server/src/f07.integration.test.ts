@@ -95,7 +95,13 @@ describe.skipIf(!isolated)("F-07 Organizer check-in and attendance retrieval", (
   it("TEST-F07-03: rejects cancelled check-ins", async () => {
     const event = await createEvent(); const cancelled = await createRegistration(event.id, otherParticipantId, RegistrationStatus.CANCELLED);
     setNowProvider(() => new Date("2099-11-26T10:00:00.000Z"));
-    expect((await request(app).post(`/api/v1/organizer/registrations/${cancelled.id}/attendance`).set(origin).set("Cookie", organizerCookie).send({ eventId: event.id })).body.error.code).toBe("REGISTRATION_NOT_ACTIVE");
+    const registrationBefore = await prisma.registration.findUniqueOrThrow({ where: { id: cancelled.id } });
+    const attendanceBefore = await prisma.attendance.findMany({ where: { eventId: event.id } });
+    const cancelledResponse = await request(app).post(`/api/v1/organizer/registrations/${cancelled.id}/attendance`).set(origin).set("Cookie", organizerCookie).send({ eventId: event.id });
+    expect(cancelledResponse.status).toBe(409);
+    expect(cancelledResponse.body.error).toEqual({ code: "REGISTRATION_NOT_ACTIVE", message: "Registration is not active" });
+    expect(await prisma.registration.findUniqueOrThrow({ where: { id: cancelled.id } })).toEqual(registrationBefore);
+    expect(await prisma.attendance.findMany({ where: { eventId: event.id } })).toEqual(attendanceBefore);
     const active = await createRegistration(event.id); const first = await request(app).post(`/api/v1/organizer/registrations/${active.id}/attendance`).set(origin).set("Cookie", organizerCookie).send({ eventId: event.id });
     const second = await request(app).post(`/api/v1/organizer/registrations/${active.id}/attendance`).set(origin).set("Cookie", organizerCookie).send({ eventId: event.id });
     expect(first.status).toBe(201); expect(second.status).toBe(409);

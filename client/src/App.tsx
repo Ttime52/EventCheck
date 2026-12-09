@@ -21,6 +21,7 @@ type PublishedEvent = {
 type PublicEvent = Omit<PublishedEvent, "publicationState"> & { remainingPlaces: number; registrationAvailable: boolean; registrationOpen: boolean };
 type Registration = { id: string; eventId: string; status: "ACTIVE" | "CANCELLED"; registeredAt: string; cancelledAt: string | null; event: Pick<PublicEvent, "id" | "title" | "description" | "location" | "startAt" | "endAt">; attendance?: Attendance | null };
 type OrganizerRegistration = { id: string; participantId: string; participantDisplayName: string; status: "ACTIVE" | "CANCELLED"; registeredAt: string; cancelledAt?: string | null };
+type EventSummary = { eventId: string; capacity: number; activeCount: number; cancelledCount: number; remainingSeats: number; checkedInCount: number; notCheckedInCount: number; attendanceRate: number | null };
 type Attendance = { id: string; registrationId: string; eventId: string; participantId: string; recordedByOrganizerId: string; checkedInAt: string };
 type AttendanceState = { status: "loading" | "success" | "error"; value?: Attendance | null };
 
@@ -88,7 +89,11 @@ function validationDetails(body: unknown) {
 }
 
 function errorMessage(body: unknown, fallback: string) {
-  const message = (body as { error?: { message?: unknown } } | null)?.error?.message;
+  const error = (body as { error?: { code?: unknown; message?: unknown } } | null)?.error;
+  if (error?.code === "CSRF_REJECTED") {
+    return "This request was blocked because the page and API origins do not match. In local development, open http://localhost:5173; otherwise reload the app from its configured address.";
+  }
+  const message = error?.message;
   return typeof message === "string" ? message : fallback;
 }
 
@@ -102,6 +107,14 @@ const isOrganizerRegistration = (value: unknown): value is OrganizerRegistration
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
   return typeof item.id === "string" && typeof item.participantId === "string" && typeof item.participantDisplayName === "string" && (item.status === "ACTIVE" || item.status === "CANCELLED") && typeof item.registeredAt === "string";
+};
+
+const isEventSummary = (value: unknown, eventId: string): value is EventSummary => {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  const counts = [item.capacity, item.activeCount, item.cancelledCount, item.remainingSeats, item.checkedInCount, item.notCheckedInCount];
+  return item.eventId === eventId && counts.every(count => typeof count === "number" && Number.isSafeInteger(count) && count >= 0) &&
+    (item.attendanceRate === null || (typeof item.attendanceRate === "number" && Number.isFinite(item.attendanceRate) && item.attendanceRate >= 0 && item.attendanceRate <= 100));
 };
 
 function PublicEventsPanel({ user, onSessionExpired }: { user: User | null; onSessionExpired: () => void }) {
@@ -403,6 +416,10 @@ type OrganizerRegistrationsViewProps = {
 function OrganizerRegistrationsView({ event, onBack, onSessionExpired }: OrganizerRegistrationsViewProps) {
   const [registrations, setRegistrations] = useState<OrganizerRegistration[]>([]);
   const [attendance, setAttendance] = useState<Record<string, Attendance | null>>({});
+  const [summary, setSummary] = useState<EventSummary | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
+  const [summaryAttempt, setSummaryAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [checkingInId, setCheckingInId] = useState<string | null>(null);
@@ -415,6 +432,34 @@ function OrganizerRegistrationsView({ event, onBack, onSessionExpired }: Organiz
 
   useEffect(() => { headingRef.current?.focus(); }, []);
   useEffect(() => { const timer = window.setInterval(() => setClock(Date.now()), 1000); return () => window.clearInterval(timer); }, []);
+
+  useEffect(() => {
+    let active = true;
+    setSummary(null);
+    setSummaryError("");
+    setSummaryLoading(true);
+    fetch(`/api/v1/organizer/events/${encodeURIComponent(event.id)}/summary`, { credentials: "include" })
+      .then(async response => ({ response, body: await response.json().catch(() => null) }))
+      .then(({ response, body }) => {
+        if (!active) return;
+        if (response.status === 401) {
+          onSessionExpired();
+          return;
+        }
+        if (!response.ok || !isEventSummary(body?.data?.summary, event.id)) {
+          setSummaryError(errorMessage(body, "Unable to load summary. Try again."));
+          return;
+        }
+        setSummary(body.data.summary);
+      })
+      .catch(() => {
+        if (active) setSummaryError("Unable to load summary. Try again.");
+      })
+      .finally(() => {
+        if (active) setSummaryLoading(false);
+      });
+    return () => { active = false; };
+  }, [event.id, summaryAttempt, onSessionExpired]);
 
   useEffect(() => {
     let active = true;
@@ -460,6 +505,13 @@ function OrganizerRegistrationsView({ event, onBack, onSessionExpired }: Organiz
     return () => { active = false; };
   }, [event.id, attempt, onSessionExpired]);
 
+  function refreshSummary() {
+    setSummary(null);
+    setSummaryError("");
+    setSummaryLoading(true);
+    setSummaryAttempt(value => value + 1);
+  }
+
   async function checkIn(registration: OrganizerRegistration) {
     if (checkingInId) return;
     setCheckingInId(registration.id);
@@ -471,6 +523,7 @@ function OrganizerRegistrationsView({ event, onBack, onSessionExpired }: Organiz
       if (!response.ok || !body?.data?.attendance) { setMessage(errorMessage(body, "Unable to check in this registration")); return; }
       setAttendance(current => ({ ...current, [registration.id]: body.data.attendance }));
       setMessage("Attendance recorded.");
+      refreshSummary();
     } catch {
       setMessage("Unable to check in this registration. Try again.");
     } finally {
@@ -484,8 +537,6 @@ function OrganizerRegistrationsView({ event, onBack, onSessionExpired }: Organiz
   const registrationCountLabel = `${registrationCount} ${registrationCount === 1 ? "registration" : "registrations"}`;
   const now = clock;
   const eventStatus = now < new Date(event.startAt).getTime() ? "Upcoming" : now < new Date(event.endAt).getTime() ? "Ongoing" : "Ended";
-  const checkedInCount = activeRegistrations.filter(registration => Boolean(attendance[registration.id])).length;
-  const notCheckedInCount = Math.max(0, activeRegistrations.length - checkedInCount);
 
   return (
     <section className="event-detail-page organizer-registrations-page" aria-labelledby="organizer-registrations-heading">
@@ -497,9 +548,25 @@ function OrganizerRegistrationsView({ event, onBack, onSessionExpired }: Organiz
         <div className="attendance-event-summary"><span className={`event-status event-status-${eventStatus.toLowerCase()}`}>{eventStatus}</span><span>{formatBangkokDate(event.startAt)} – {formatBangkokDate(event.endAt)}</span></div>
         {message && <p className="status-text" role="status" aria-live="polite">{message}</p>}
       </div>
+      {summaryLoading && <p className="detail-status" role="status" aria-live="polite">Loading summary...</p>}
+      {summaryError && <div className="registration-detail-card" role="alert"><p>{summaryError}</p><button type="button" className="button button-secondary" onClick={refreshSummary}>Retry summary</button></div>}
+      {summary && !summaryLoading && !summaryError && <section aria-label="Registration and attendance summary">
+        <div className="summary-heading">
+          <h3>Registration and attendance summary</h3>
+          <button type="button" className="button button-secondary" onClick={refreshSummary} disabled={summaryLoading}>Refresh summary</button>
+        </div>
+        <div className="attendance-metrics" aria-label="Attendance summary" role="status" aria-live="polite">
+          <div><strong>{summary.capacity}</strong><span>Capacity</span></div>
+          <div><strong>{summary.activeCount}</strong><span>Active registrations</span></div>
+          <div><strong>{summary.cancelledCount}</strong><span>Cancelled registrations</span></div>
+          <div><strong>{summary.remainingSeats}</strong><span>Remaining seats</span></div>
+          <div><strong>{summary.checkedInCount}</strong><span>Checked in</span></div>
+          <div><strong>{summary.notCheckedInCount}</strong><span>Not checked in</span></div>
+          <div><strong>{summary.attendanceRate === null ? "N/A" : `${summary.attendanceRate.toFixed(1)}%`}</strong><span>Attendance rate</span></div>
+        </div>
+      </section>}
       {attendanceError && <div className="registration-detail-card" role="alert"><p>{attendanceError}</p><button type="button" className="button button-secondary" onClick={() => setAttempt(value => value + 1)}>Retry attendance</button></div>}
       {loading && registrations.length > 0 && !attendanceLoaded && !attendanceError && <p className="detail-status" role="status" aria-live="polite">Loading attendance...</p>}
-      {attendanceLoaded && <div className="attendance-metrics" aria-label="Attendance summary"><div><strong>{activeRegistrations.length}</strong><span>Active registrations</span></div><div><strong>{cancelledRegistrations.length}</strong><span>Cancelled registrations</span></div><div><strong>{checkedInCount}</strong><span>Checked in</span></div><div><strong>{notCheckedInCount}</strong><span>Not checked in</span></div><div><strong>{Math.max(0, event.capacity - activeRegistrations.length)}</strong><span>Remaining seats</span></div><div><strong>{registrationCount}</strong><span>Total registration records</span></div></div>}
       {loading ? <p className="detail-status" role="status">Loading registrations...</p> : listError ? (
         <div className="registration-detail-card" role="alert">
           <p>{listError}</p>
@@ -871,7 +938,7 @@ export function App() {
                 {organizerTab === "create" && <p className="section-intro">Publish a University Event with a positive capacity. Times are entered in Asia/Bangkok (UTC+7).</p>}
               </div>
             </div>
-            <div className={`event-layout${organizerTab === "events" ? " single-pane" : ""}`}>
+            <div className="event-layout single-pane">
               {organizerTab === "create" && <form className="event-form" aria-label="Create and publish event" onChange={updateEventValidation} onSubmit={publishEvent}>
                 <label htmlFor="event-title">
                   Title
