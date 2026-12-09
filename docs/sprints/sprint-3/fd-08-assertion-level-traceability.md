@@ -128,6 +128,10 @@ The reviewer-requested gap review reused existing assertion-level coverage where
 
 GAP-12 traceability references now point to repository-relative FD-08 evidence and exact test locations; 59 primary IDs and 18 gap IDs are retained. No scoped status is upgraded solely from a test name, and every exact final-release status remains **NOT RUN** until the candidate regression is executed. D-04, D-12, TEST-F08-04 Option A, F-08 Draft status and follow-up ownership under #95/#99/#100 are unchanged.
 
+## Phase 3I exact-candidate CI checkpoint — `0c2336f` (2026-12-09 ICT)
+
+Run [48251508419](https://github.com/Ttime52/EventCheck/actions/runs/48251508419) completed **SUCCESS** for the exact candidate using `CI & Docker Build` on `pull_request`; `test-and-docker` succeeded. The isolated PostgreSQL service, migration/seed, backend integration, frontend/typecheck/build, Playwright and Docker steps succeeded against `eventcheck_test/public` on port `5433`. The revised F-02 owner-equality and F-07 cancelled-check-in state-preservation assertions therefore executed in the candidate integration suite. Exact per-test counts and raw logs were unavailable, so no counts are inferred. GAP-03 and GAP-08 are **PASS** for their scoped candidate assertions; GAP-13 remains **PARTIAL** for the documented F-03 early-failure cleanup limitation and unavailable granular logs. All final-release statuses remain **NOT RUN**; D-04, D-12, TEST-F08-04 Option A and F-08 Draft status are unchanged.
+
 ## Phase 3I protected-operation assertion map
 
 All rows refer to local recorded FD-08 Phase 2 PostgreSQL 107/107 on dirty HEAD `e5378d22a6cc7a280b1e3424f692f053aa945933`; 31/31 browser is a separate Phase 2B run. Paths below are exact route families in `server/src/app.ts`; applicable unauthenticated/role/owner checks come from NFR-01, F-01 AC-F01-05/08 and each feature contract. A dash means not applicable, not a passed check. CSRF is separately required for mutations.
