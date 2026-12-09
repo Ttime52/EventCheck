@@ -1,0 +1,2 @@
+"event_id","title","capacity","startAt","endAt","registrationDeadline","registration_id","registration_status","registration_timestamp","cancelledAt","attendance_count"
+"12b34fe4-96d0-4851-b460-2f67de295000","UAT-T47-20261128-01-07 Persistent Registration","2","2026-12-10T02:00:00Z","2026-12-10T04:00:00Z","","55a08be7-b01b-42b1-83db-d5ebb14622f4","ACTIVE","2026-11-28T11:23:57.348","","0"
