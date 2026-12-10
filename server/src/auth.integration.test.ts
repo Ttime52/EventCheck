@@ -6,6 +6,7 @@ import { app } from "./app.js";
 import { prisma, requireAuth, requireRole, IDLE_MS, ABSOLUTE_MS } from "./auth.js";
 import { hashPassword } from "./security.js";
 import { isIsolatedTestDatabase } from "./test-database.js";
+import { setNowProvider as setAuthNowProvider } from "./clock.js";
 
 const participantLogin = "test-participant@example.test";
 const organizerLogin = "test-organizer@example.test";
@@ -26,7 +27,7 @@ describe.skipIf(!isolatedDatabase)("F-01 authentication API against isolated Pos
     await prisma.user.create({ data: { loginIdentifier: participantLogin, displayName: "Test Participant", role: Role.PARTICIPANT, passwordHash: await hashPassword(participantPassword) } });
     await prisma.user.create({ data: { loginIdentifier: organizerLogin, displayName: "Test Organizer", role: Role.ORGANIZER, passwordHash: await hashPassword(organizerPassword) } });
   });
-  afterAll(async () => { await prisma.user.deleteMany({ where: { loginIdentifier: { in: [participantLogin, organizerLogin] } } }); await prisma.$disconnect(); });
+  afterAll(async () => { setAuthNowProvider(() => new Date()); await prisma.user.deleteMany({ where: { loginIdentifier: { in: [participantLogin, organizerLogin] } } }); await prisma.$disconnect(); });
 
   it("TEST-F01-01/02: logs in both roles and rejects credential variants", async () => {
     for (const [loginIdentifier, password, role] of [[participantLogin, participantPassword, "PARTICIPANT"], [organizerLogin, organizerPassword, "ORGANIZER"]] as const) {
@@ -54,23 +55,39 @@ describe.skipIf(!isolatedDatabase)("F-01 authentication API against isolated Pos
   });
 
   it("TEST-F01-06/07: enforces exact idle and absolute boundaries", async () => {
-    const login = await request(app).post("/api/v1/auth/login").set(origin).send({ loginIdentifier: participantLogin, password: participantPassword });
-    const id = login.headers["set-cookie"][0].split(";")[0].split("=")[1];
-    const now = Date.now();
-    await prisma.session.update({ where: { id }, data: { lastActivityAt: new Date(now - IDLE_MS + 1000), absoluteExpiry: new Date(now + ABSOLUTE_MS) } });
-    expect((await request(app).get("/api/v1/me").set("Cookie", login.headers["set-cookie"])).status).toBe(200);
-    await prisma.session.update({ where: { id }, data: { lastActivityAt: new Date(now - IDLE_MS), absoluteExpiry: new Date(now + ABSOLUTE_MS) } });
-    expect((await request(app).get("/api/v1/me").set("Cookie", login.headers["set-cookie"])).status).toBe(401);
-    const second = await request(app).post("/api/v1/auth/login").set(origin).send({ loginIdentifier: participantLogin, password: participantPassword });
-    const secondId = second.headers["set-cookie"][0].split(";")[0].split("=")[1];
-    await prisma.session.update({ where: { id: secondId }, data: { absoluteExpiry: new Date(Date.now()) } });
-    expect((await request(app).get("/api/v1/me").set("Cookie", second.headers["set-cookie"])).status).toBe(401);
-    const third = await request(app).post("/api/v1/auth/login").set(origin).send({ loginIdentifier: participantLogin, password: participantPassword });
-    const thirdId = third.headers["set-cookie"][0].split(";")[0].split("=")[1];
-    await prisma.session.update({ where: { id: thirdId }, data: { absoluteExpiry: new Date(Date.now() + 1000), lastActivityAt: new Date() } });
-    expect((await request(app).get("/api/v1/me").set("Cookie", third.headers["set-cookie"])).status).toBe(200);
-    await prisma.session.update({ where: { id: thirdId }, data: { absoluteExpiry: new Date(Date.now()), lastActivityAt: new Date() } });
-    expect((await request(app).get("/api/v1/me").set("Cookie", third.headers["set-cookie"])).status).toBe(401);
+    const base = new Date("2026-01-01T00:00:00.000Z").getTime();
+    let tick = base;
+    setAuthNowProvider(() => new Date(tick));
+    try {
+      const login = await request(app).post("/api/v1/auth/login").set(origin).send({ loginIdentifier: participantLogin, password: participantPassword });
+      const cookie = login.headers["set-cookie"];
+      const id = cookie[0].split(";")[0].split("=")[1];
+      expect((await prisma.session.findUniqueOrThrow({ where: { id } })).absoluteExpiry.getTime()).toBe(base + ABSOLUTE_MS);
+      tick = base + IDLE_MS - 1;
+      expect((await request(app).get("/api/v1/me").set("Cookie", cookie)).status).toBe(200);
+      expect((await prisma.session.findUniqueOrThrow({ where: { id } })).lastActivityAt.getTime()).toBe(tick);
+      tick = base + IDLE_MS * 2 - 2;
+      expect((await request(app).get("/api/v1/me").set("Cookie", cookie)).status).toBe(200);
+      tick += IDLE_MS;
+      const expired = await request(app).get("/api/v1/me/registrations").set("Cookie", cookie);
+      expect(expired.status).toBe(401); expect(expired.body.error.code).toBe("UNAUTHENTICATED");
+      expect(expired.headers["set-cookie"][0]).toContain("Max-Age=0");
+      expect((await prisma.session.findUniqueOrThrow({ where: { id } })).invalidatedAt?.getTime()).toBe(tick);
+      tick = base;
+      const absoluteLogin = await request(app).post("/api/v1/auth/login").set(origin).send({ loginIdentifier: participantLogin, password: participantPassword });
+      const absoluteCookie = absoluteLogin.headers["set-cookie"];
+      const absoluteId = absoluteCookie[0].split(";")[0].split("=")[1];
+      for (tick = base + IDLE_MS - 1; tick < base + ABSOLUTE_MS - 1; tick += IDLE_MS - 1) {
+        expect((await request(app).get("/api/v1/me").set("Cookie", absoluteCookie)).status).toBe(200);
+      }
+      tick = base + ABSOLUTE_MS - 1;
+      expect((await request(app).get("/api/v1/me").set("Cookie", absoluteCookie)).status).toBe(200);
+      tick = base + ABSOLUTE_MS;
+      const absoluteExpired = await request(app).get("/api/v1/me").set("Cookie", absoluteCookie);
+      expect(absoluteExpired.status).toBe(401); expect(absoluteExpired.body.error.code).toBe("UNAUTHENTICATED");
+      expect(absoluteExpired.headers["set-cookie"][0]).toContain("Max-Age=0");
+      expect((await prisma.session.findUniqueOrThrow({ where: { id: absoluteId } })).absoluteExpiry.getTime()).toBe(base + ABSOLUTE_MS);
+    } finally { setAuthNowProvider(() => new Date()); }
   });
 
   it("TEST-F01-08: applies isolated role middleware", async () => {

@@ -178,16 +178,22 @@ describe.skipIf(!isolated)("F-05 capacity and deadline API (isolated PostgreSQL)
     try {
       const openEvent = await createEvent(1, deadline.toISOString());
       setNowProvider(() => new Date(deadline.getTime() - 1));
+      expect((await request(app).get(`/api/v1/events/${openEvent.id}`)).body.data.event.registrationOpen).toBe(true);
       const accepted = await request(app).post(`/api/v1/events/${openEvent.id}/registrations`).set(origin).set("Cookie", participantCookie).send({});
       expect(accepted.status).toBe(201);
+      expect(await prisma.registration.count({ where: { eventId: openEvent.id } })).toBe(1);
       const closedEvent = await createEvent(1, deadline.toISOString());
       setNowProvider(() => deadline);
+      const atDetail = await request(app).get(`/api/v1/events/${closedEvent.id}`);
+      expect(atDetail.body.data.event).toMatchObject({ registrationOpen: false, remainingPlaces: 1 });
       const exact = await request(app).post(`/api/v1/events/${closedEvent.id}/registrations`).set(origin).set("Cookie", participantCookie).send({});
       expect(exact.status).toBe(409); expect(exact.body.error.code).toBe("REGISTRATION_CLOSED");
       setNowProvider(() => new Date(deadline.getTime() + 1));
+      expect((await request(app).get(`/api/v1/events/${closedEvent.id}`)).body.data.event.registrationOpen).toBe(false);
       const after = await request(app).post(`/api/v1/events/${closedEvent.id}/registrations`).set(origin).set("Cookie", participantCookie).send({});
       expect(after.status).toBe(409); expect(after.body.error.code).toBe("REGISTRATION_CLOSED");
       expect(await prisma.registration.count({ where: { eventId: closedEvent.id } })).toBe(0);
+      expect((await request(app).get(`/api/v1/events/${closedEvent.id}`)).body.data.event.remainingPlaces).toBe(1);
     } finally { setNowProvider(() => new Date()); }
   });
 
