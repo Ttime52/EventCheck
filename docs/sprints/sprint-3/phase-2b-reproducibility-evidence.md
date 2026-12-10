@@ -1,0 +1,77 @@
+# Issue #100 Phase 2B — Preliminary Reproducibility Evidence
+
+**Status:** PROVISIONAL PRELIMINARY CANDIDATE REPRODUCIBILITY RESULT — every recorded verification and cleanup step passed, but the top-level runner process exit code was not captured. This is not final product acceptance, final UAT, or release approval.
+**Recorded timed-step window:** 2026-12-09 17:40:30–17:41:22 UTC (2026-12-10 00:40:30–00:41:22 ICT), from the first timed manifest step (`git-candidate`) through completion of the final cleanup step. This 52-second interval is **not the complete runner duration**: the manifest does not record runner invocation/start time before its first step, so total elapsed process time is NOT RECORDED. The run ID timestamp `17:40:17.968Z` is identifier-generation time, not proof of process start.
+**Candidate:** `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`.
+**Source state:** detached worktree at the exact candidate SHA, clean before `npm ci`; worktree removed after successful verification and cleanup. The primary checkout remained on `docs/100-final-reproducibility-dod`; its existing documentation changes and unrelated untracked files were preserved.
+**Runtime:** Node `v24.14.0`, npm `11.9.0`; Docker context `desktop-linux`, engine `docker-desktop`.
+**Logs:** raw command logs remain outside the repository at `/private/tmp/eventcheck-issue100-p2b-20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47-logs/`. Sanitized excerpts are prepared in the working tree at [the portable evidence package](evidence/issue-100/phase-2b-sanitized-excerpts.md); nothing in this change has been committed. The exact full ephemeral PostgreSQL container ID was not captured. No generated password, credentialed database URL, session token, or raw environment file is included.
+
+## Result
+
+The approved candidate completed a clean-environment local run using a fresh, run-scoped PostgreSQL 16 Compose project. The only database target was `eventcheck_test/public` on `127.0.0.1:5433`; the existing development database and its persistent volume were not used for migrations or tests. Each recorded verification command and cleanup step has exit 0; the manifest records `cleanup_started ... original_exit=0`, `verification_steps_all_zero=1`, and `cleanup_failure=0`. **A separate top-level runner process exit code was not recorded**, so the overall exit code is NOT RECORDED as an observed fact. Prisma generation/validation, all seven versioned migrations, synthetic seed, unit checks, PostgreSQL integration, Playwright, typecheck, production build, and local Docker image build each have recorded command exit 0.
+
+| Check | Result | Counts / notes |
+|---|---|---|
+| `npm ci` | PASS, exit 0 | Fresh dependency install in the detached worktree. |
+| Server unit tests without database URLs | PASS, exit 0 | 64 passed; 107 database-dependent tests skipped (20 files: 9 passed, 11 skipped). Those database suites were separately run below. |
+| Client unit/component tests | PASS, exit 0 | 40/40 passed (3 files). |
+| Guarded PostgreSQL integration | PASS, exit 0 | 107 passed, 0 failed, 0 skipped across 11 suites: auth 7, L7 auth 12, events 7, public events 5, registration 12, organizer registrations 7, F-05 13, F-06 16, F-07 17, F-08 7, production provisioning 4. |
+| Playwright E2E | PASS, exit 0 | 31 passed. |
+| Typecheck | PASS, exit 0 | `npm run typecheck`. |
+| Production build | PASS, exit 0 | `npm run build`. |
+| Local Docker image build | PASS, exit 0 | Built with a run-specific local tag; no push or deployment. The exact image was removed during scoped cleanup. |
+| Prisma generate / validate | PASS, exit 0 | Prisma schema validation succeeded. |
+| Migrations | PASS, exit 0 | All seven checked-in migrations applied to the isolated database; no production migration job ran. |
+| Synthetic seed | PASS, exit 0 | Two synthetic seed accounts; identifiers and credentials are omitted. |
+
+The F-07 rollback test emits a controlled failure-injection message as part of its passing rollback/recovery assertion; it was expected test output, not a failing suite.
+
+## Database identity and fixture cleanup
+
+The repository guard independently confirmed `eventcheck_test/public` before migration, seed, and database suites. PostgreSQL readiness polling succeeded on attempt 2 of 30. The Compose project was `eventcheck-issue100-p2b-20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47`; the container name was the project-scoped `...-postgres-1`, the volume name was `..._eventcheck-postgres-data`, and the network was `..._default`. The full ephemeral container ID was not captured in retained logs; the unique Compose project label/name was used for cleanup and post-cleanup absence checks. PostgreSQL image ID recorded before startup was `sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663`. PostgreSQL readiness polling succeeded on attempt 2 of 30. The post-seed baseline recorded zero rows for `Session`, `Event`, `Registration`, and `Attendance`, and two synthetic `User` rows.
+
+The first complete test attempt left 32 test-created Session rows while the other fixture table counts and User fingerprint matched baseline. That run was marked unsuccessful for cleanup. On the successful repetition, because the recorded fresh baseline proved there had been zero Sessions before tests, only run-created Sessions were deleted through the database guard (32 removed). Before the disposable database was removed, row counts and SHA-256 fingerprints for `User`, `Session`, `Event`, `Registration`, and `Attendance` matched the post-seed baseline. The database was then removed with `docker compose down --volumes` scoped to its unique project. No development database was queried or changed.
+
+## Existing local PostgreSQL restoration
+
+The authorized original container was `eventcheck-postgres-1`, ID `f4070893b50cbeed23e8283d5e341e0a5fd87b1945099703eb3d7887c6cbb661`, with named volume `eventcheck_eventcheck-postgres-data` mounted at `/var/lib/postgresql/data`, `eventcheck_default` network, host port 5433 mapping, and `unless-stopped` policy. It was restored and returned to `running` / `healthy` with the same ID, volume, mappings, network, and restart policy. Before/after Docker container, volume, and network snapshots matched. Ports 3101 and 5178 were free after cleanup. Read-only post-run checks found no container, volume, network, or image with the successful run's project/tag identity.
+
+## Failed setup/cleanup iterations retained as history
+
+These earlier attempts are not product failures and are not included in the successful result counts:
+
+1. **2026-12-10 00:36 ICT / 2026-12-09 17:36 UTC:** the Compose project name contained uppercase `T`/`Z`; the `postgres-compose-up` manifest step exited 1 before disposable database setup, so tests did not run. Cleanup's fixture audit also recorded exit 1 because Compose rejected that invalid project name; `cleanup_failure=1`. Original PostgreSQL restoration and environment-file removal steps recorded exit 0. The clean candidate worktree was preserved at `/private/tmp/eventcheck-issue100-p2b-20261209T173607Z-100e536b7e0933ea3cb5e380d36d73ca` for review; its Git state is clean at the approved SHA. The separate top-level runner exit code was not recorded. The original manifest remains in its run log directory and has SHA-256 `edca48ddbef5f2c41b3a26cebaa59b567fa5587224c6a40e761715c7c4f8a7d4`.
+2. **2026-12-10 00:37 ICT / 2026-12-09 17:37 UTC:** all verification command steps passed, but the post-test fixture audit found 32 Sessions after a zero-Session baseline and recorded cleanup exit 1; `cleanup_failure=1`. Scoped disposable resources were removed, the original database container was restored, the clean worktree was removed, and logs were retained. The separate top-level runner exit code was not recorded. The successful retry added guarded deletion only for sessions proven run-created by the empty baseline. The failed-at-cleanup manifest SHA-256 is `1ba9ddec897351bf347c33dd7167cb0e5afecc4972fffc0114393ccba1a5f5de`.
+
+The runner used lowercase project IDs in the successful retry and added an immediate guard against established client connections on 5433. These runner-only corrections were kept outside the repository; no application/test source or accepted contract changed.
+
+The three retained run-log directories (101 files total) were scanned for credentialed database URLs, password assignments, GitHub/OAuth/API/Bearer tokens, and private-key headers. No matching credential patterns were found. The local-only run environment file was removed by the exact-path cleanup step.
+
+## Successful execution identity and retained-log integrity
+
+Successful run ID: `20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47`.
+
+The manifest contains 44 timed step entries; all verification and cleanup entries record exit 0, `verification_steps_all_zero=1`, and `cleanup_failure=0`. It records `original_exit=0` at cleanup entry, but does not capture the shell process's final exit status independently; the top-level exit is NOT RECORDED. The manifest starts timed steps at `17:40:30Z` and cleanup finishes at `17:41:22Z`; the 52 seconds cover only that interval. The runner invocation start and complete wall-clock duration are NOT RECORDED. SHA-256 values below identify retained raw outputs; they remain local outside the repository. Sanitized excerpts with source hashes are in [the portable evidence package](evidence/issue-100/phase-2b-sanitized-excerpts.md).
+
+| Retained raw log | SHA-256 |
+|---|---|
+| `run-manifest.txt` | `5718c23f6a997482e6a81b8b844711284fd1d8fc89b7c25089c22852929e1fb7` |
+| `server-unit.log` | `b148d00e6adb57b8c83847c6caba5e923526760b1b54e72b4d38ce533c2d8e18` |
+| `client-unit.log` | `c437063d3c2ed438c47293c405021d8261711b9240bebfe147cafd54068b8be7` |
+| `postgres-integration.log` | `aad6c141e63450e0d2310b7d6498af7edbd692a3c2a4c6b817db78b010969bb6` |
+| `playwright-e2e.log` | `830c97bec0b24386c06a125e1779157fd44ad72a8c36f8f2c6085c99a4635c5f` |
+| `typecheck.log` | `cada180582e7c12412b2e393057c035ee3683ce2548e8483daa9fbfd0a1a931f` |
+| `production-build.log` | `9bac4d3ea772bc1cd4e6af719c7b5f16a0e57996e887d74f4647992605667f7b` |
+| `docker-image-build.log` | `a858a5775598e03909ef725e9b8882da672eeb45edda705a31af82363e4555d4` |
+| `migrations.log` | `761ae9be4edc75d9dae4290d603e8c7780deaa07a670efc6f6c90d6a7d6ffb19` |
+| `fixture-fingerprint-baseline.log` | `f72c4b3ae25a25015741a516f2cde4e6e657bee1ffde21ed06bf3e1dfbfbc42a` |
+| `fixture-fingerprint-after.log` | `f72c4b3ae25a25015741a516f2cde4e6e657bee1ffde21ed06bf3e1dfbfbc42a` |
+| `runner script (review-time hash; not recorded by the execution manifest)` | `7f8047be183ebbd30279eec5ab298172bd71c2e275a70ec464e8e9844e3b8e16` |
+| `sanitized excerpt derivative (working-tree file)` | `e8ce0df8544c2481db06c00579194360c1fc502ea35ef0b32154991a1af18245` |
+
+The runner-script digest was calculated during this evidence review from the retained `/private/tmp/eventcheck-issue100-p2b-runner.sh`; it is not an execution-time hash and the manifest does not bind that file cryptographically to the run. Its observed modification time was `2026-12-10T00:40:13+07:00`, before the first timed step, but that alone is not cryptographic provenance.
+
+## Scope and remaining acceptance work
+
+The recorded successful command steps support preliminary local reproducibility for commit `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`; the unrecorded top-level process exit and missing full ephemeral container ID remain evidence limitations. This does not verify an exact current production release, deployment, final UAT, security disposition, migration compatibility with an older runtime image, rollback, restore, or signed Final Product DoD. `PDOD-10` is PASS only for the scoped preliminary reproducibility objective, with these evidence limitations. Overall product acceptance remains pending the separate Issue #95/#99 gates, F-08 contract/FD-08 gaps, team/instructor disposition, and final release evidence.
