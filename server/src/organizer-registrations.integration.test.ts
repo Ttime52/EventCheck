@@ -28,6 +28,7 @@ let ownEventId = "";
 let otherOwnedEventId = "";
 let otherOwnersEventId = "";
 let emptyEventId = "";
+let fixtureEventWindow: { startAt: Date; endAt: Date } | undefined;
 
 async function login(loginIdentifier: string) {
   const response = await request(app).post("/api/v1/auth/login").set(origin).send({ loginIdentifier, password });
@@ -36,14 +37,15 @@ async function login(loginIdentifier: string) {
 }
 
 async function createEvent(organizerId: string, title: string) {
+  if (!fixtureEventWindow) throw new Error("F-04 fixture Event window must be initialized before Event creation");
   const event = await prisma.event.create({
     data: {
       organizerId,
       title,
       description: "A synthetic F-04 registration list fixture.",
       location: "Engineering Building 1",
-      startAt: new Date("2026-12-10T02:00:00.000Z"),
-      endAt: new Date("2026-12-10T04:00:00.000Z"),
+      startAt: fixtureEventWindow.startAt,
+      endAt: fixtureEventWindow.endAt,
       capacity: 10,
       publicationState: PublicationState.PUBLISHED,
     },
@@ -124,6 +126,9 @@ async function loginToBuiltApi(baseUrl: string, loginIdentifier = ownerALogin) {
 describe.skipIf(!isolatedDatabase)("F-04 Organizer registration management against isolated PostgreSQL", () => {
   beforeAll(async () => {
     if (!isIsolatedTestDatabase()) throw new Error("Integration tests require DATABASE_URL pointing exactly to eventcheck_test/public");
+    const fixtureReferenceTime = Date.now();
+    const startAt = new Date(fixtureReferenceTime + 7 * 24 * 60 * 60 * 1000);
+    fixtureEventWindow = { startAt, endAt: new Date(startAt.getTime() + 2 * 60 * 60 * 1000) };
     const passwordHash = await hashPassword(password);
     const [ownerA, ownerB, participantA, participantB] = await Promise.all([
       prisma.user.create({ data: { loginIdentifier: ownerALogin, displayName: "F04 Organizer A", role: Role.ORGANIZER, passwordHash } }),
