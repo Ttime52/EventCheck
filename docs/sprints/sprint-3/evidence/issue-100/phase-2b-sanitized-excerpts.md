@@ -2,7 +2,7 @@
 
 This file preserves excerpts from the earlier candidate `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`; it is historical and is not the 2026-12-11 integrated-candidate run. See the separate [integrated clean-run evidence](phase-2b-integrated-clean-run-2026-12-11.md).
 
-These are short, manually selected excerpts from retained raw outputs for run `20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47`. They are not newly executed output. Identifiers, credentials, environment values, and unnecessary machine-specific details are omitted. The run manifest and source logs remain outside the repository under `/private/tmp/eventcheck-issue100-p2b-20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47-logs/`.
+These are short, manually selected excerpts from retained raw outputs for run `20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47`. They are not newly executed output. Identifiers, credentials, environment values, and unnecessary machine-specific details are omitted. The run manifest and source logs remain outside the repository in a run-scoped local temporary evidence directory identified by that run ID; they are not committed or publicly available here.
 
 ## Candidate, target, and run timing
 
@@ -99,11 +99,11 @@ The original PostgreSQL container's ID, named volume, mount, network, published 
 
 ## Earlier attempts retained as history
 
-The raw manifests for the two unsuccessful attempts remain in their original temporary directories and are not rewritten. Their recorded SHA-256 values are `edca48ddbef5f2c41b3a26cebaa59b567fa5587224c6a40e761715c7c4f8a7d4` (invalid uppercase Compose project name; setup failed before database/tests) and `1ba9ddec897351bf347c33dd7167cb0e5afecc4972fffc0114393ccba1a5f5de` (verification commands passed, then cleanup correctly failed because 32 test-created Sessions remained). The latter was a fixture-cleanup limitation in that run, not evidence of a product defect. The first attempt's clean detached worktree was preserved at `/private/tmp/eventcheck-issue100-p2b-20261209T173607Z-100e536b7e0933ea3cb5e380d36d73ca`; it is intentionally not removed by this documentation task.
+The raw manifests for the two unsuccessful attempts remain in their original run-scoped temporary evidence directories and are not rewritten or committed. Their recorded SHA-256 values are `edca48ddbef5f2c41b3a26cebaa59b567fa5587224c6a40e761715c7c4f8a7d4` (invalid uppercase Compose project name; setup failed before database/tests) and `1ba9ddec897351bf347c33dd7167cb0e5afecc4972fffc0114393ccba1a5f5de` (verification commands passed, then cleanup correctly failed because 32 test-created Sessions remained). The latter was a fixture-cleanup limitation in that run, not evidence of a product defect. The first attempt's clean detached worktree was preserved temporarily and is intentionally not removed by this documentation task; its machine-specific path is omitted.
 
 ## Provenance and hash scope
 
-Source-log hashes above were recalculated from retained raw files during review. This Markdown file is a sanitized derivative; calculate and record its own SHA-256 only after its content is finalized. The actual executed runner is retained at `/private/tmp/eventcheck-issue100-p2b-runner.sh`, but its digest was not stored in the run manifest. Review-time SHA-256 of that file: `7f8047be183ebbd30279eec5ab298172bd71c2e275a70ec464e8e9844e3b8e16`. That review-time digest does not cryptographically bind the script to the execution. No raw environment file, credential, token, or private key is reproduced here.
+Source-log hashes above were recalculated from retained raw files during review. This Markdown file is a sanitized derivative; calculate and record its own SHA-256 only after its content is finalized. The executed runner is retained as a run-scoped local evidence file; its machine-specific path is omitted, and its digest was not stored in the run manifest. Review-time SHA-256 of that file: `7f8047be183ebbd30279eec5ab298172bd71c2e275a70ec464e8e9844e3b8e16`. That review-time digest does not cryptographically bind the script to the execution. No raw environment file, credential, token, or private key is reproduced here.
 
 ## Separate integrated-staging CI excerpt — 2026-12-11
 

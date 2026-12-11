@@ -17,7 +17,7 @@
 | Run-owned PostgreSQL container | Full ID `f7d46a985a1e8f16ad74bb6d36b1ac22e0f3b6d60ae052d3419222ce5467f2e8`; the runner manifest held the shortened `docker ps -q` ID, and a read-only Docker event query supplied the full ID after cleanup. Its project-scoped volume and network were removed after verification. |
 | Runner / overall result | Temporary runner SHA-256 `ea3730aa8146572e85fe4f1b8fb3f5b3a84d909f7468117b897d27646495f416`; manifest records `runner_exit=0`, no verification failures, and no cleanup failures. |
 
-Runner invocation: `python3 /private/tmp/eventcheck-issue100-clean-candidate-20261211.py`. The recorded Docker build command was `docker --context desktop-linux build --pull=false --tag eventcheck-issue100-p2b-20261211t073734z-0fa914faed61eea5c2409996af460ca4:7b6830ea93cfb741d1eaa66e09130494ea6d8455 /private/tmp/eventcheck-issue100-clean-20261211T073734Z-0fa914faed61eea5c2409996af460ca4`.
+Portable sanitized representation of the historical recorded commands (temporary local paths omitted; command options and semantics retained): `python3 "$RUNNER_SCRIPT"`, where `RUNNER_SCRIPT` represents the runner script used during that execution, and `docker --context desktop-linux build --pull=false --tag eventcheck-issue100-p2b-20261211t073734z-0fa914faed61eea5c2409996af460ca4:7b6830ea93cfb741d1eaa66e09130494ea6d8455 "$WORKTREE"`, where `WORKTREE` represents that run's clean detached checkout. This is a sanitized historical command representation, not a claim that the original runner remains available or that these commands are directly reproducible from retained artifacts. It is not byte-identical to the original command text. The raw runner and worktree paths are intentionally omitted; their recorded run ID and source commit remain above.
 
 ## Executed checks
 
@@ -83,11 +83,11 @@ Three runner attempts preceded the successful run. They are harness/setup incide
 2. Run `20261211T072602Z-53d03a3d95ec20c4c4c1218a48061b1e` stopped before worktree setup because the local `node:24-alpine` base image was not cached.
 3. Run `20261211T072714Z-7e7b0e2a244759c015ab43a614a819ee` completed clean install, Prisma generation, and browser installation, then the misplaced guarded validation step ran before the disposable database was created and correctly refused connection. The original PostgreSQL container was not stopped; no database contents were accessed. The runner was corrected so guarded validation happens only after disposable database identity verification.
 
-Their raw logs/manifests remain in their respective `/private/tmp/eventcheck-issue100-clean-*-logs/` directories. They are excluded from successful run counts and preserved as harness history.
+Their raw logs/manifests remain in separate run-scoped local temporary evidence directories named for their respective run IDs. They are outside the repository, are not committed or publicly available here, and are excluded from successful run counts; they remain preserved as harness history.
 
 ## Raw evidence provenance and hashes
 
-Raw logs and the manifest remain outside the repository at `/private/tmp/eventcheck-issue100-clean-20261211T073734Z-0fa914faed61eea5c2409996af460ca4-logs/`. The evidence below records the SHA-256 of each retained file; the command environment file was removed and is not retained. `run-manifest.txt` SHA-256: `613ec3e6f118b68ed1964e847eaf28cde8df03f8876b7d9f65f5bfa1907280d2`.
+Raw logs and the manifest remain outside the repository in a run-scoped local temporary evidence directory identified by run ID `20261211T073734Z-0fa914faed61eea5c2409996af460ca4`. They are not committed or publicly available here. The evidence below records the SHA-256 of each retained file; the command environment file was removed and is not retained. `run-manifest.txt` SHA-256: `613ec3e6f118b68ed1964e847eaf28cde8df03f8876b7d9f65f5bfa1907280d2`.
 
 | File | SHA-256 |
 |---|---|

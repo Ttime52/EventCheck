@@ -28,7 +28,7 @@
 | Related workflow/issue state | Issue #100 is OPEN with the requested acceptance criteria; #95 and #99 are OPEN. PR #112 is OPEN/DRAFT from `docs/99-final-deployment-evidence`, based on staging, with observed `test-and-docker` SUCCESS on PR head `d6faeb2a3ba5126fb8aeb76f9754c3e04876059b` (run 48335432158). PR #110 is MERGED/APPROVED; its approval provenance is distinguished in the Product DoD. | PR #112 CI is not a Phase 2B test and not a final product acceptance result. Issue #95 comments could not be refreshed after the GitHub API became unavailable; no later app candidate was established. |
 | Node/npm | Node `v24.14.0`; npm `11.9.0`. | Versions observed, not a completed clean-worktree run. Node 24 matches the repository reference runtime. |
 | Docker context and engine | Context name is `desktop-linux`; `docker context ls` identifies its Unix socket endpoint. `docker info` reports engine name `docker-desktop`, OS Linux, Docker Desktop. | Context and engine are distinct and were read-only verified. Use `--context desktop-linux` for all operations. |
-| Disk / tools | 107 GiB available. `git`, `node`, `npm`, `docker`, `lsof`, `nc`, `python3`, `npx`, `openssl`, `rg`, and `cmp` are on PATH. A local Playwright executable is present; Chromium availability was not inspected. Existing detached worktrees: `/Users/dinoden/EventCheck-F04-review` and `/Users/dinoden/EventCheck-PR20-review`; neither is reused. | Capacity and command availability are adequate. No dependency or browser installation was run. |
+| Disk / tools | 107 GiB available. `git`, `node`, `npm`, `docker`, `lsof`, `nc`, `python3`, `npx`, `openssl`, `rg`, and `cmp` are on PATH. A local Playwright executable is present; Chromium availability was not inspected. Two existing detached review worktrees were left unused; their machine-specific paths are omitted. | Capacity and command availability are adequate. No dependency or browser installation was run. |
 | Local environment file | Root `.env` exists; its contents were not inspected or printed. | Do not copy it into the detached worktree; verify the worktree has no `.env` before any installation or run. |
 | Existing PostgreSQL container | `eventcheck-postgres-1`, ID `f4070893b50cbeed23e8283d5e341e0a5fd87b1945099703eb3d7887c6cbb661`; observed running and healthy. Created `2026-11-18T09:38:12.465842918Z`, started `2026-12-09T16:57:33.886094255Z`, restart count 0, policy `unless-stopped`. | Preserve the exact container; stop/start only this identity. Do not inspect environment variables or database contents. |
 | Existing PostgreSQL mount/network/dependencies | One RW named volume mount: `eventcheck_eventcheck-postgres-data` at `/var/lib/postgresql/data`; published `5433/tcp` on `0.0.0.0:5433` and `[::]:5433`; attached to `eventcheck_default`. That network lists only `eventcheck-postgres-1`. C03 API and DB containers use `eventcheck-c03_default`, not this network. `docker top` showed PostgreSQL server/background processes only; it does not reveal client sessions. Requestor reports manual confirmation that stop is safe. | No dependent Docker container was observed on the PostgreSQL network; host-process/client-session usage is not established by these checks. The operator confirmation supplies the missing operational judgment. No database query was made. |
@@ -81,16 +81,17 @@ This is the requestor-approved Phase 2B sequence for preliminary reproducibility
 ```sh
 set +x
 set -euo pipefail
-REPO=/Users/dinoden/EventCheck
+REPO="$(git rev-parse --show-toplevel)"
 CANDIDATE=aae0d695b3d9cb914d6f9e252eb70d52095bebf0
 DOCKER_CTX=desktop-linux
 RUN_STAMP="$(date -u +%Y%m%dT%H%M%SZ | tr '[:upper:]' '[:lower:]')"
 RUN_ID="${RUN_STAMP}-$(openssl rand -hex 16)"
-WORKTREE="/private/tmp/eventcheck-issue100-p2b-$RUN_ID"
+TMP_BASE="${TMPDIR:?Set TMPDIR to a private writable temporary directory}"
+WORKTREE="$TMP_BASE/eventcheck-issue100-p2b-$RUN_ID"
 PROJECT="eventcheck-issue100-p2b-$RUN_ID"
 IMAGE_TAG="$PROJECT:$CANDIDATE"
-ENV_FILE="/private/tmp/eventcheck-issue100-p2b-$RUN_ID.env"
-LOG_DIR="/private/tmp/eventcheck-issue100-p2b-$RUN_ID-logs"
+ENV_FILE="$TMP_BASE/eventcheck-issue100-p2b-$RUN_ID.env"
+LOG_DIR="$TMP_BASE/eventcheck-issue100-p2b-$RUN_ID-logs"
 MANIFEST="$LOG_DIR/run-manifest.txt"
 WORKTREE_ATTEMPTED=0
 COMPOSE_ATTEMPTED=0
@@ -435,7 +436,7 @@ P2B_DB_PASSWORD="$(openssl rand -hex 24)"
 P2B_ORGANIZER_PASSWORD="$(openssl rand -hex 24)"
 P2B_PARTICIPANT_PASSWORD="$(openssl rand -hex 24)"
 # Create the run-scoped Compose file outside the repository with mode 0600.
-ENV_FILE="/private/tmp/eventcheck-issue100-p2b-$RUN_ID.env"
+ENV_FILE="$TMP_BASE/eventcheck-issue100-p2b-$RUN_ID.env"
 test ! -e "$ENV_FILE"
 ENV_FILE_ATTEMPTED=1
 printf 'POSTGRES_USER=eventcheck\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=eventcheck_test\nPOSTGRES_PORT=127.0.0.1:5433\n' "$P2B_DB_PASSWORD" > "$ENV_FILE"
@@ -522,7 +523,7 @@ The original candidate run and retained-log hashes are documented in the [full e
 These are distinct artifacts and must not be conflated:
 
 1. **Original proposed plan:** the initial draft described a PostgreSQL `md5(string_agg(...))` fingerprint and did not include cleanup of test-created Sessions. That draft was not the implementation used for the successful execution.
-2. **Executed runner:** `/private/tmp/eventcheck-issue100-p2b-runner.sh` was available for review. Its fingerprint is Node SHA-256 over JSON-serialized, ID-ordered `to_jsonb` rows; it requires an empty post-seed Session baseline and removes only then-proven run-created Session rows through the guarded database command before the final comparison. It also checks for established TCP connections to 5433 before stopping the original container. The execution manifest did not record this runner's hash; a review-time hash and its limitation are recorded in the evidence report. The complete ephemeral container ID was not captured.
+2. **Executed runner:** the run-scoped local runner was available for review; its machine-specific path is omitted. Its fingerprint is Node SHA-256 over JSON-serialized, ID-ordered `to_jsonb` rows; it requires an empty post-seed Session baseline and removes only then-proven run-created Session rows through the guarded database command before the final comparison. It also checks for established TCP connections to 5433 before stopping the original container. The execution manifest did not record this runner's hash; a review-time hash and its limitation are recorded in the evidence report. The complete ephemeral container ID was not captured.
 3. **Corrected reusable procedure:** the plan's code and guard descriptions have now been aligned to the inspected runner and successful manifest: lowercase Compose project identifier, connection guard, exact `eventcheck_test/public` identity, zero-Session post-seed baseline, guarded cleanup of run-created Sessions, row-count/SHA-256 comparison before disposable-volume removal, then original-container restoration and identity checks. These documentation corrections do not retroactively alter the successful execution record or assert a fresh run.
 
 The manifest's 52-second window spans only its first timed step at `17:40:30Z` to final cleanup at `17:41:22Z`; runner start and full process duration are not recorded. The two earlier failed setup/cleanup attempts remain separately classified in the execution report. They are not product failures.
