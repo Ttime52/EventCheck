@@ -154,6 +154,7 @@ describe("F-02 organizer event publishing UI", () => {
 
   it("TEST-F02-03/04/05: maps API validation details to the event form", async () => {
     const fetchMock = vi.mocked(fetch);
+    fetchMock.mockReset();
     let validationPostCount = 0;
     const validationResponse = await response({ error: { code: "VALIDATION_ERROR", message: "Event details are invalid", details: [{ field: "capacity", message: "capacity must be a positive integer" }] } }, false, 422);
     fetchMock.mockImplementation((input, init) => {
