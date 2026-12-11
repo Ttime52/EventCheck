@@ -9,6 +9,7 @@ import { decideCancellation } from "./registration-lifecycle.js";
 import { buildEventSummary } from "./event-summary.js";
 
 export const app = express();
+import { now as authNow } from "./clock.js";
 let nowProvider = () => new Date();
 export function setNowProvider(provider: () => Date) { nowProvider = provider; }
 let attendanceFailureInjector: (() => void) | null = null;
@@ -30,16 +31,17 @@ app.post("/api/v1/auth/login", async (request, response, next) => {
     const user = typeof loginIdentifier === "string" ? await prisma.user.findUnique({ where: { loginIdentifier } }) : null;
     if (!user || typeof password !== "string" || !(await verifyPassword(password, user.passwordHash))) return response.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Invalid credentials" } });
     const previousId = request.headers.cookie?.split(";").map(v => v.trim()).find(v => v.startsWith("eventcheck_session="))?.split("=")[1];
-    if (previousId) await prisma.session.updateMany({ where: { id: previousId, invalidatedAt: null }, data: { invalidatedAt: new Date() } });
+    if (previousId) await prisma.session.updateMany({ where: { id: previousId, invalidatedAt: null }, data: { invalidatedAt: authNow() } });
     const id = newSessionId();
-    await prisma.session.create({ data: { id, userId: user.id, absoluteExpiry: new Date(Date.now() + ABSOLUTE_MS) } });
+    const createdAt = authNow();
+    await prisma.session.create({ data: { id, userId: user.id, createdAt, lastActivityAt: createdAt, absoluteExpiry: new Date(createdAt.getTime() + ABSOLUTE_MS) } });
     setSessionCookie(response, id);
     response.json({ data: { user: safeUser(user) } });
   } catch (error) { next(error); }
 });
 app.get("/api/v1/me", requireAuth, (request, response) => response.json({ data: { user: safeUser((request as any).user) } }));
 app.post("/api/v1/auth/logout", requireAuth, async (request, response, next) => {
-  try { await prisma.session.update({ where: { id: (request as any).sessionId }, data: { invalidatedAt: new Date() } }); clearSessionCookie(response); response.status(204).send(); } catch (error) { next(error); }
+  try { await prisma.session.update({ where: { id: (request as any).sessionId }, data: { invalidatedAt: authNow() } }); clearSessionCookie(response); response.status(204).send(); } catch (error) { next(error); }
 });
 
 app.post("/api/v1/events", requireAuth, requireRole(Role.ORGANIZER), async (request, response, next) => {
@@ -265,7 +267,7 @@ app.get("/api/v1/events", async (_request, response, next) => {
     const events = await prisma.event.findMany({ where: { publicationState: PublicationState.PUBLISHED }, orderBy: [{ startAt: "asc" }, { id: "asc" }] });
     const activeCounts = events.length === 0 ? [] : await prisma.registration.groupBy({ by: ["eventId"], where: { eventId: { in: events.map(event => event.id) }, status: RegistrationStatus.ACTIVE }, _count: { _all: true } });
     const counts = new Map(activeCounts.map(item => [item.eventId, item._count._all]));
-    return response.json({ data: { events: events.map(event => publicEventView(event, counts.get(event.id) ?? 0)) } });
+    return response.json({ data: { events: events.map(event => publicEventView(event, counts.get(event.id) ?? 0, nowProvider())) } });
   } catch (error) { return next(error); }
 });
 
@@ -275,7 +277,7 @@ app.get("/api/v1/events/:eventId", async (request, response, next) => {
     const event = await prisma.event.findFirst({ where: { id: eventId, publicationState: PublicationState.PUBLISHED } });
     if (!event) return response.status(404).json({ error: { code: "EVENT_NOT_FOUND", message: "Event not found" } });
     const activeRegistrations = await prisma.registration.count({ where: { eventId, status: RegistrationStatus.ACTIVE } });
-    return response.json({ data: { event: publicEventView(event, activeRegistrations) } });
+    return response.json({ data: { event: publicEventView(event, activeRegistrations, nowProvider()) } });
   } catch (error) { return next(error); }
 });
 
