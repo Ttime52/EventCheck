@@ -1,5 +1,7 @@
 # Issue #100 Phase 2B — Sanitized Execution Excerpts
 
+This file preserves excerpts from the earlier candidate `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`; it is historical and is not the 2026-12-11 integrated-candidate run. See the separate [integrated clean-run evidence](phase-2b-integrated-clean-run-2026-12-11.md).
+
 These are short, manually selected excerpts from retained raw outputs for run `20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47`. They are not newly executed output. Identifiers, credentials, environment values, and unnecessary machine-specific details are omitted. The run manifest and source logs remain outside the repository under `/private/tmp/eventcheck-issue100-p2b-20261209t17401796838030z-000b4f0fb856581389d0b7dd2afffa47-logs/`.
 
 ## Candidate, target, and run timing
@@ -102,3 +104,26 @@ The raw manifests for the two unsuccessful attempts remain in their original tem
 ## Provenance and hash scope
 
 Source-log hashes above were recalculated from retained raw files during review. This Markdown file is a sanitized derivative; calculate and record its own SHA-256 only after its content is finalized. The actual executed runner is retained at `/private/tmp/eventcheck-issue100-p2b-runner.sh`, but its digest was not stored in the run manifest. Review-time SHA-256 of that file: `7f8047be183ebbd30279eec5ab298172bd71c2e275a70ec464e8e9844e3b8e16`. That review-time digest does not cryptographically bind the script to the execution. No raw environment file, credential, token, or private key is reproduced here.
+
+## Separate integrated-staging CI excerpt — 2026-12-11
+
+Source: completed GitHub Actions run [48728877368](https://github.com/Ttime52/EventCheck/actions/runs/48728877368), workflow `CI & Docker Build`, PR event. Tested generated merge `9d868ce1660bb5e036873e1f749cd30713a5ed26` (head `63c54c9e7f3fe3264a79eda88d5d5d6e24d40c62`, base `3599ce7bedf20bb60dc7129515d133c9f8f9b4a3`). Its tree `d45b7973ccf60049a9704ad7b33ab550656d30a2` matches merged staging commit `7b6830ea93cfb741d1eaa66e09130494ea6d8455`.
+
+The following is a **normalized and sanitized summary**, not a verbatim transcript. The source log consists of per-suite CI lines; it does not print one aggregate `11 passed / 107 passed` line for PostgreSQL. The 11-suite/107-test totals below are sums of the individual suite results. The downloaded source log was checked on 2026-12-11 and has SHA-256 `6b1bd4b9218ebd335b515c19d37c74c4e66411c67c9b902458d95e61fddf6c10`.
+
+```text
+Isolated PostgreSQL database ready: eventcheck_test/public
+Running PostgreSQL integration suite: src/organizer-registrations.integration.test.ts
+Test Files 1 passed (1)
+Tests 7 passed (7)
+PostgreSQL integration: 11 individual suite invocations passed; 107 individual tests passed in total
+Frontend Test Files 3 passed (3)
+Frontend Tests 40 passed (40)
+Playwright 31 passed
+Backend unit Tests 64 passed; 107 database-dependent tests skipped
+Typecheck/build step: success
+Build unified production Docker image: success
+Workflow conclusion: SUCCESS
+```
+
+The source log identifies `src/f08.integration.test.ts` and its seven named tests, including TEST-F08-02, TEST-F08-01/04, TEST-F08-05, Issue #92 Scenarios A–C, and TEST-F08-04's uncommitted-insert snapshot case; all seven passed. The sanitized summary is separate from the historical local runner manifest. CI output redacted its database URL; no credentials or secret values are included. It does not establish that a local clean-environment Phase 2B runner was executed against this integrated tree.

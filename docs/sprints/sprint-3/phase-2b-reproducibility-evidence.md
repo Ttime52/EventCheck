@@ -1,6 +1,7 @@
 # Issue #100 Phase 2B — Preliminary Reproducibility Evidence
 
 **Status:** PROVISIONAL PRELIMINARY CANDIDATE REPRODUCIBILITY RESULT — every recorded verification and cleanup step passed, but the top-level runner process exit code was not captured. This is not final product acceptance, final UAT, or release approval.
+**Scope note:** The status above describes only the original `aae0` run documented in Sections 1–6. The separate integrated-staging clean run on 2026-12-11 has a recorded top-level exit 0 and is documented in the final section below.
 **Recorded timed-step window:** 2026-12-09 17:40:30–17:41:22 UTC (2026-12-10 00:40:30–00:41:22 ICT), from the first timed manifest step (`git-candidate`) through completion of the final cleanup step. This 52-second interval is **not the complete runner duration**: the manifest does not record runner invocation/start time before its first step, so total elapsed process time is NOT RECORDED. The run ID timestamp `17:40:17.968Z` is identifier-generation time, not proof of process start.
 **Candidate:** `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`.
 **Source state:** detached worktree at the exact candidate SHA, clean before `npm ci`; worktree removed after successful verification and cleanup. The primary checkout remained on `docs/100-final-reproducibility-dod`; its existing documentation changes and unrelated untracked files were preserved.
@@ -68,10 +69,41 @@ The manifest contains 44 timed step entries; all verification and cleanup entrie
 | `fixture-fingerprint-baseline.log` | `f72c4b3ae25a25015741a516f2cde4e6e657bee1ffde21ed06bf3e1dfbfbc42a` |
 | `fixture-fingerprint-after.log` | `f72c4b3ae25a25015741a516f2cde4e6e657bee1ffde21ed06bf3e1dfbfbc42a` |
 | `runner script (review-time hash; not recorded by the execution manifest)` | `7f8047be183ebbd30279eec5ab298172bd71c2e275a70ec464e8e9844e3b8e16` |
-| `sanitized excerpt derivative (working-tree file)` | `e8ce0df8544c2481db06c00579194360c1fc502ea35ef0b32154991a1af18245` |
+| `sanitized excerpt derivative before the 2026-12-11 CI addendum (historical hash)` | `e8ce0df8544c2481db06c00579194360c1fc502ea35ef0b32154991a1af18245` |
+| `current sanitized excerpt derivative (working tree; includes historical aae0 excerpts and the 2026-12-11 integrated CI summary)` | `1834b24768a1bd4b70feefb363ab8fab7fa5218f75a581abb918feee12e95ca9` |
 
 The runner-script digest was calculated during this evidence review from the retained `/private/tmp/eventcheck-issue100-p2b-runner.sh`; it is not an execution-time hash and the manifest does not bind that file cryptographically to the run. Its observed modification time was `2026-12-10T00:40:13+07:00`, before the first timed step, but that alone is not cryptographic provenance.
 
 ## Scope and remaining acceptance work
 
-The recorded successful command steps support preliminary local reproducibility for commit `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`; the unrecorded top-level process exit and missing full ephemeral container ID remain evidence limitations. This does not verify an exact current production release, deployment, final UAT, security disposition, migration compatibility with an older runtime image, rollback, restore, or signed Final Product DoD. `PDOD-10` is PASS only for the scoped preliminary reproducibility objective, with these evidence limitations. Overall product acceptance remains pending the separate Issue #95/#99 gates, F-08 contract/FD-08 gaps, team/instructor disposition, and final release evidence.
+For the historical `aae0` execution, the unrecorded top-level process exit and missing full ephemeral container ID remain evidence limitations. Those limitations do not apply to the separately reported 2026-12-11 `7b6830` run, which records both. Neither run verifies an exact current production release, deployment, final UAT, security disposition, migration compatibility with an older runtime image, rollback, restore, or signed Final Product DoD. `PDOD-10` is PASS only for scoped reproducibility on the integrated staging candidate. Overall product acceptance remains pending the separate Issue #95/#99 gates, F-08 contract/FD-08 gaps, team/instructor disposition, and final release evidence.
+
+## Integrated staging CI checkpoint — 2026-12-11
+
+This is a separate GitHub Actions execution, not a rerun of the 2026-12-10 clean local Phase 2B procedure.
+
+| Identity | Verified value |
+|---|---|
+| Current `sprint-3-staging` commit | `7b6830ea93cfb741d1eaa66e09130494ea6d8455` |
+| Staging tree | `d45b7973ccf60049a9704ad7b33ab550656d30a2` |
+| Main commit at refresh | `5bf38cecb1af11fe3c9737bf1e158e4ce06c1129` |
+| Workflow / run | `CI & Docker Build` / [48728877368](https://github.com/Ttime52/EventCheck/actions/runs/48728877368) |
+| Event | `pull_request` |
+| PR head / base | `63c54c9e7f3fe3264a79eda88d5d5d6e24d40c62` / `3599ce7bedf20bb60dc7129515d133c9f8f9b4a3` |
+| Generated merge | `9d868ce1660bb5e036873e1f749cd30713a5ed26`; parents are the head and base above; its tree matches `7b6830…` |
+| Workflow conclusion | SUCCESS; all listed test/build/container jobs passed |
+
+Verified CI stages and counts:
+
+- Isolated CI PostgreSQL provisioning, Prisma generation/validation, migrations and synthetic seed: PASS.
+- Server unit tests: 64 passed; 107 database-dependent tests skipped in this phase and separately executed by the integration step.
+- Guarded PostgreSQL integration: 107 passed, including F-04 Organizer registration integration 7/7.
+- Frontend tests: 40 passed; typecheck and production build: PASS.
+- Playwright: 31 passed.
+- Unified Docker image build: PASS. The CI image is not a retained registry artifact and has no production/runtime mapping.
+
+Staging also contains the F-02 fetch mock test correction from PR #119 and PR #116 production clock changes. This CI confirms the integrated staging source tree only. It does not prove a deployed revision, independent UAT acceptance, production authenticated smoke, recovery/rollback, or final Product DoD. The original local Phase 2B run remains historical evidence for candidate `aae0…` only. PR #113's remote branch remains at its earlier head until the locally staged staging merge is reviewed, committed, and pushed.
+
+## Integrated-candidate local clean reproducibility — 2026-12-11
+
+The exact integrated staging candidate was independently exercised in a clean detached worktree. The complete commands, exact test counts, environment, migration ledger, evidence hashes, security findings, image inspection, fixture cleanup, and restoration are recorded in the [candidate-specific run report](evidence/issue-100/phase-2b-integrated-clean-run-2026-12-11.md). The report distinguishes this local run from both the original `aae0` execution and CI run `48728877368`. The runner exit was 0 and cleanup passed. This is scoped reproducibility evidence only; it does not establish final release verification or acceptance.
