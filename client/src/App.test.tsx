@@ -154,10 +154,25 @@ describe("F-02 organizer event publishing UI", () => {
 
   it("TEST-F02-03/04/05: maps API validation details to the event form", async () => {
     const fetchMock = vi.mocked(fetch);
-    fetchMock
-      .mockImplementationOnce(() => response({ data: { user: organizer } }))
-      .mockImplementationOnce(() => response({ data: { events: [] } }))
-      .mockImplementationOnce(() => response({ error: { code: "VALIDATION_ERROR", message: "Event details are invalid", details: [{ field: "capacity", message: "capacity must be a positive integer" }] } }, false, 422));
+    fetchMock.mockReset();
+    let validationPostCount = 0;
+    const validationResponse = await response({ error: { code: "VALIDATION_ERROR", message: "Event details are invalid", details: [{ field: "capacity", message: "capacity must be a positive integer" }] } }, false, 422);
+    fetchMock.mockImplementation((input, init) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      const method = init?.method ?? (typeof input === "object" && !(input instanceof URL) ? input.method : "GET");
+
+      if (url === "/api/v1/me" && method === "GET") {
+        return response({ data: { user: organizer } });
+      }
+      if (url === "/api/v1/organizer/events" && method === "GET") {
+        return response({ data: { events: [] } });
+      }
+      if (url === "/api/v1/events" && method === "POST") {
+        validationPostCount += 1;
+        return Promise.resolve(validationResponse);
+      }
+      throw new Error(`Unexpected request: ${method} ${url}`);
+    });
 
     render(<App />);
     await waitFor(() => expect(screen.getByRole("form", { name: "Create and publish event" })).toBeInTheDocument());
@@ -170,6 +185,9 @@ describe("F-02 organizer event publishing UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "Publish event" }));
 
     await waitFor(() => expect(screen.getByText("capacity must be a positive integer")).toBeInTheDocument());
+    expect(validationPostCount).toBe(1);
+    expect(validationResponse.status).toBe(422);
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/events", expect.objectContaining({ method: "POST" }));
     expect(screen.queryByText("University Workshop", { selector: "h3" })).not.toBeInTheDocument();
   });
 
