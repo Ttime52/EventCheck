@@ -12,7 +12,7 @@
 | Browser / OS | Round 2: Chrome 158.0.8127.108 / Windows 11; Round 1 browser version not recorded |
 | Accounts | Synthetic Organizer A/B and Participant A/B; credentials excluded |
 | Run tokens | Round 1 `FD05-1209A`; Round 2 `FD05-1210B` |
-| Screenshot evidence | Four referenced final UAT images are absent from this repository; no sanitized derivative is available to link. |
+| Screenshot evidence | [Round 1 UAT-06](screenshot/round-1/UAT-06_capacity0_blocked_2026-12-09.jpg); Round 2 [FD-09](screenshot/round-2/R2_FD-09_idle_expired_login_page_2026-12-10.jpg), [FD-10](screenshot/round-2/R2_FD-10_deadline_after_refresh_2026-12-10.jpg), [FD-13/14](screenshot/round-2/R2_FD-13_FD-14_checkin_summary_2026-12-10.jpg). Visually inspected for visible personal/session data; EXIF empty. |
 
 ## Case execution ledger
 
@@ -25,7 +25,7 @@ Round 1 occurred approximately 21:20–22:00 ICT on 9 Dec; Round 2 approximately
 | UAT-03 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E3 | Distinct identities, full rejection, one ACTIVE, zero remaining. | PASS |
 | UAT-04 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case) | Protected and Participant organizer operations denied; post-logout access rejected. | PASS |
 | UAT-05 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E1 | B's owner list and direct requests denied; A's data unchanged. Role contexts used successively. | PASS |
-| UAT-06 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case) | UI/API invalid cases rejected, stale time error cleared, no invalid Event. Corrected valid publication and refresh unrecorded. Screenshot absent. | PARTIAL |
+| UAT-06 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); [screenshot](screenshot/round-1/UAT-06_capacity0_blocked_2026-12-09.jpg) | UI/API invalid cases rejected, stale time error cleared, no invalid Event. Corrected valid publication and refresh unrecorded. | PARTIAL |
 | UAT-07 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); R1 | ID/status survived login switches. Timestamp comparison and refreshed observations in both authorized views unrecorded. | PARTIAL |
 | UAT-08 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case) | Four identities/roles, invalid login and logout revocation reported. | PASS |
 | UAT-FD-09 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case), [R2 §2](EventCheck_UAT_Round2_2026-12-10.md#2-results) | Participant B rejected after 16m32s idle. Exact 15-minute and 8-hour cutoffs, including both role contexts, unobserved. | PARTIAL |
@@ -42,7 +42,7 @@ Round 1 occurred approximately 21:20–22:00 ICT on 9 Dec; Round 2 approximately
 
 | Defect | Final-release tester observation | Status / limit |
 |---|---|---|
-| OBS-03 / #65 | R1 UAT-06: time error and `aria-invalid` cleared after correcting End Time; capacity zero remained rejected. | Targeted retest reported PASS; case PARTIAL; screenshot absent. |
+| OBS-03 / #65 | R1 UAT-06: time error and `aria-invalid` cleared after correcting End Time; capacity zero remained rejected. | Targeted retest reported PASS; case PARTIAL; [screenshot](screenshot/round-1/UAT-06_capacity0_blocked_2026-12-09.jpg) shows capacity rejection only. |
 | OBS-04 / #66 | R1: “1 PLACE”, “FULL” and “3 PLACES” after reload. | Targeted retest reported PASS. |
 | OBS-07 / #67 | R1: four synthetic accounts resolved to distinct names and IDs. | Targeted retest reported PASS. |
 

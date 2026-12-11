@@ -24,8 +24,8 @@ The six full passes are UAT-03/04/05/08 and UAT-FD-14/15. UAT-01/02/06/07 and FD
 | Served deployment | UAT ran at `https://eventcheck-4otxlp3nna-as.a.run.app/` on 9–10 Dec 2026. `5bf38ce` / `eventcheck-00018-vmv` was declared, but matching revision, digest and traffic have not been independently verified. |
 | Automated candidate | [CI run 48612747869](https://github.com/Ttime52/EventCheck/actions/runs/48612747869) completed successfully for PR #116 head `ec1e4951038cd5c3a2efd6529093806dd72f6253` and generated merge commit `6b3b7f810e535f9f145c19281c194bb9bb3f32df` (base parent `9dd73bde577f01c7ff1f1485818ad5130ad0a848`). The review reports PostgreSQL 107/107, frontend 40/40, Playwright 31/31, typecheck, build and Docker. CI is engineering evidence on the PR candidate, not proof of the served UAT revision. |
 | Independent time edges | Exact 15-minute idle, 8-hour absolute, deadline, cancellation start and check-in window edges remain unobserved by the testers. The successful automated clock and PostgreSQL tests do not turn those UAT substeps into PASS. |
-| Screenshots | Round 1 names one screenshot and Round 2 names three. None is in this repository; sanitization and accessibility are unverified. Written tester observations remain available. |
-| Defect retests | OBS-03/04/07 targeted outcomes were reported PASS on the served URL. OBS-03's full UAT-06 case remains PARTIAL; its screenshot is unavailable. |
+| Screenshots | Four images are linked from the [execution ledger](execution-records.md) and the source reports. Visual inspection found synthetic demo data, no visible credentials, cookies, student number or unrelated records; JPEG EXIF fields are empty. Each image supports only its displayed UI state. |
+| Defect retests | OBS-03/04/07 targeted outcomes were reported PASS on the served URL. OBS-03's full UAT-06 case remains PARTIAL; its linked screenshot supports the capacity rejection UI only. |
 | Acceptance authority | No completed tester/stakeholder final decision or sign-off has been supplied. |
 
 ## Requirement-to-UAT traceability
@@ -42,4 +42,4 @@ The six full passes are UAT-03/04/05/08 and UAT-FD-14/15. UAT-01/02/06/07 and FD
 
 ## Decision and remaining confirmation
 
-**Current final acceptance: pending.** The independent testers should confirm or amend the reconciled statuses and missing observations, provide accessible sanitized screenshot derivatives if those images are to support the record, and record a final decision. The release owner should provide timestamped serving revision, image digest and traffic metadata for the UAT URL. No product release, merge approval or stakeholder acceptance is inferred from this report.
+**Current final acceptance: pending.** The independent testers should confirm or amend the reconciled statuses and missing observations, then record a final decision. The release owner should provide timestamped serving revision, image digest and traffic metadata for the UAT URL. No product release, merge approval or stakeholder acceptance is inferred from this report.

@@ -23,7 +23,7 @@ Requested by the EventCheck Product Team after round 1. Their message asked for 
 
 | ID | Time (ICT) | Role | Step and actual result | Status |
 |---|---|---|---|---|
-| R2-FD-10a | 10:38 to 10:39 | Organizer A | My Events → E4 → Event Settings → "Registration deadline (optional)" set to 10/12/2026 11:10 → **Save settings**: "Event settings saved". After a page reload the card shows "Registration deadline: 10 Dec 2026, 11:10", the field still holds 11:10, and the API returns `registrationDeadline: 2026-12-10T04:10:00.000Z` (= 11:10 ICT). Summary before any registration: active 0, remaining 3. Evidence: `R2_FD-10_deadline_after_refresh_2026-12-10.jpg`. | PASS |
+| R2-FD-10a | 10:38 to 10:39 | Organizer A | My Events → E4 → Event Settings → "Registration deadline (optional)" set to 10/12/2026 11:10 → **Save settings**: "Event settings saved". After a page reload the card shows "Registration deadline: 10 Dec 2026, 11:10", the field still holds 11:10, and the API returns `registrationDeadline: 2026-12-10T04:10:00.000Z` (= 11:10 ICT). Summary before any registration: active 0, remaining 3. [UI evidence](screenshot/round-2/R2_FD-10_deadline_after_refresh_2026-12-10.jpg). | PASS |
 | R2-FD-10b | 10:40:23 | Participant A (never registered on E4) | Register on E4 **before** the deadline: 201, ACTIVE, `7603e54a`. Remaining places **3 → 2**. | PASS |
 | R2-FD-10c | 11:11:24 | Participant B (never registered on E4) | Register on E4 **after** the deadline: **409 `REGISTRATION_CLOSED`** ("Registration is closed"). Public detail: `registrationOpen: false`. Remaining places **2 → 2** (unchanged). Participant B has 0 registrations on E4. | PASS |
 | R2-FD-10d | n/a | n/a | Registration **exactly at** 11:10:00 (deadline edge). Needs a controlled server clock; none available. | BLOCKED (no server-clock control) |
@@ -31,11 +31,11 @@ Requested by the EventCheck Product Team after round 1. Their message asked for 
 | R2-FD-13b | 11:55:44 | Organizer A | E5 in its window (UI label "ONGOING"). First check-in of `8d357e54`: **201**, attendance `aa6079d3`, `checkedInAt 11:55:44`, recorded by Organizer A. | PASS |
 | R2-FD-13c | 11:55:44 | Organizer A | Duplicate check-in of the same registration: **409 `ATTENDANCE_ALREADY_EXISTS`** ("Registration is already checked in"). The attendance list still has 1 row. | PASS |
 | R2-FD-13d | n/a | n/a | Exact window edges (`startAt` 11:10:00 inclusive, `endAt` 13:00:00 exclusive). Needs a controlled server clock. | BLOCKED (no server-clock control) |
-| R2-FD-14 | 11:55:44 | Organizer A | E5 summary **before** check-in: capacity 3, active 2, cancelled 0, remaining 1, checked in 0, not checked in 2, rate 0. **After** check-in and the duplicate: active 2, cancelled 0, remaining 1, **checked in 1, not checked in 1, rate 50**. The UI Registrations page shows the same figures (50.0%) and marks Participant A "Checked In — 10 Dec 2026, 11:55". The duplicate did not change any number. Evidence: `R2_FD-13_FD-14_checkin_summary_2026-12-10.jpg`. | PASS |
+| R2-FD-14 | 11:55:44 | Organizer A | E5 summary **before** check-in: capacity 3, active 2, cancelled 0, remaining 1, checked in 0, not checked in 2, rate 0. **After** check-in and the duplicate: active 2, cancelled 0, remaining 1, **checked in 1, not checked in 1, rate 50**. The UI Registrations page shows the same figures (50.0%) and marks Participant A "Checked In — 10 Dec 2026, 11:55". The duplicate did not change any number. [UI evidence](screenshot/round-2/R2_FD-13_FD-14_checkin_summary_2026-12-10.jpg). | PASS |
 | R2-FD-12a | 11:11:28 | Participant B | Cancel own ACTIVE registration `f7818a3b` on E5 **after the event started**: **409 `CANCELLATION_CLOSED`** ("Cancellation is closed because the event has started"). Still ACTIVE, `cancelledAt` null, E5 remaining 1 → 1. | PASS |
 | R2-FD-12b | 11:56:53 | Participant A | Cancel own **checked-in** registration `8d357e54`: **409 `REGISTRATION_CHECKED_IN`** ("A checked-in registration cannot be cancelled"). Still ACTIVE, attendance kept, remaining 1 → 1. (The event had also started, but the server gave the checked-in reason.) | PASS |
 | R2-FD-12c | n/a | n/a | Cancellation exactly at `startAt`. Needs a controlled server clock. | BLOCKED (no server-clock control) |
-| R2-FD-09a | 10:41:37 → 10:58:09 | Participant B | **15-minute idle expiry.** Last request of the session at **10:41:37** (registration `f7818a3b`). The tab was then left untouched. Retry at **10:58:09** (idle 16 min 32 s): `GET /api/v1/me` and `GET /api/v1/me/registrations` both **401 `UNAUTHENTICATED`**; reloading the page shows the login screen. Evidence: `R2_FD-09_idle_expired_login_page_2026-12-10.jpg`. | PASS |
+| R2-FD-09a | 10:41:37 → 10:58:09 | Participant B | **15-minute idle expiry.** Last request of the session at **10:41:37** (registration `f7818a3b`). The tab was then left untouched. Retry at **10:58:09** (idle 16 min 32 s): `GET /api/v1/me` and `GET /api/v1/me/registrations` both **401 `UNAUTHENTICATED`**; reloading the page shows the login screen. [UI evidence](screenshot/round-2/R2_FD-09_idle_expired_login_page_2026-12-10.jpg). | PASS |
 | R2-FD-09b | n/a | n/a | 8-hour absolute expiry, and the exact 15:00 idle edge. Needs a controlled server clock or an 8-hour active session. | BLOCKED (no server-clock control) |
 
 Request-format note (not a defect): a cancel request with no JSON body returns 422 `INVALID_CANCELLATION_REQUEST` ("Request must be an empty JSON object"). The step was repeated with `{}` as the UI sends.
@@ -56,11 +56,11 @@ Overall after both rounds, reconciled against the complete [FD-05 plan](README.m
 
 ## 4. Evidence files
 
-The tester referenced screenshots in `EventCheck-UAT-screenshots/`, but that directory and the three files below are **not present in this repository**. Their contents and sanitization cannot be independently verified here. The written observations above are tester-reported; do not treat these filenames as accessible screenshot evidence until redacted derivatives are supplied and linked at stable paths. The same applies to Round 1's `screenshot-1796826873689-0.jpg`.
+The following screenshots are available in this repository. They were visually inspected on 11 Dec and show synthetic demo data only, with no visible credentials, cookies, student number or unrelated records. Their JPEG EXIF fields are empty. They corroborate the displayed UI states, not the exact server-side times, API responses or deployment identity.
 
-- `R2_FD-10_deadline_after_refresh_2026-12-10.jpg`: E4 Event Settings after a reload, deadline 11:10.
-- `R2_FD-09_idle_expired_login_page_2026-12-10.jpg`: the login page after 16 min 32 s idle.
-- `R2_FD-13_FD-14_checkin_summary_2026-12-10.jpg`: the E5 Registrations page with 1 checked in and a 50.0% rate.
+- [FD-10 deadline after refresh](screenshot/round-2/R2_FD-10_deadline_after_refresh_2026-12-10.jpg): E4 Event Settings, deadline 11:10.
+- [FD-09 login page after idle](screenshot/round-2/R2_FD-09_idle_expired_login_page_2026-12-10.jpg): login page; elapsed idle duration comes from the tester's recorded request times.
+- [FD-13/14 check-in summary](screenshot/round-2/R2_FD-13_FD-14_checkin_summary_2026-12-10.jpg): E5 Registrations page, 1 checked in and 50.0% rate.
 
 ## 5. AI-use note
 
