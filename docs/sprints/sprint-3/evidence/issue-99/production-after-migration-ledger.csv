@@ -1,0 +1,8 @@
+"migration_name","finished_at","rolled_back_at","applied_steps_count"
+"20261113210000_f01_authentication","2026-11-21T13:21:49.267653Z","","1"
+"20261114150000_f02_event_publishing","2026-11-21T13:21:49.300211Z","","1"
+"20261115090000_f03_registration_foundation","2026-11-21T13:21:49.345954Z","","1"
+"20261115120000_registration_restrict_delete","2026-11-21T13:21:49.365348Z","","1"
+"20261122173000_user_login_identifier_case_insensitive_unique","2026-11-22T10:15:32.114676Z","","1"
+"20261124120000_f05_registration_deadline","2026-11-28T16:32:56.996292Z","","1"
+"20261125160000_f06_cancellation_attendance_guard","2026-11-28T16:32:57.091383Z","","1"

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { PrismaClient, Role } from "@prisma/client";
 import { safeUser } from "./security.js";
+import { now as applicationNow } from "./clock.js";
 
 export const prisma = new PrismaClient();
 export const SESSION_COOKIE = "eventcheck_session";
@@ -25,7 +26,7 @@ export function csrfGuard(request: Request, response: Response, next: NextFuncti
 export async function requireAuth(request: AuthenticatedRequest, response: Response, next: NextFunction) {
   const id = cookieId(request);
   if (!id) return response.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Authentication required" } });
-  const now = new Date();
+  const now = applicationNow();
   const session = await prisma.session.findUnique({ where: { id }, include: { user: true } });
   if (!session || session.invalidatedAt || session.absoluteExpiry <= now || session.lastActivityAt.getTime() + IDLE_MS <= now.getTime()) {
     if (session) await prisma.session.update({ where: { id }, data: { invalidatedAt: now } });
