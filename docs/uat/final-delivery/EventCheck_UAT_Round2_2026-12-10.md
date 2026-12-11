@@ -65,4 +65,3 @@ The following screenshots are available in this repository. They were visually i
 ## 5. AI-use note
 
 Claude (Anthropic) wrote and ran the requests and drafted this file. The tester signed in for each role and is responsible for reviewing the results.
-
