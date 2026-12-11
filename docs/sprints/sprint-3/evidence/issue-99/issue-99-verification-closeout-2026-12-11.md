@@ -48,7 +48,7 @@ No screenshot of these newly performed manual smoke steps or HTTP transcript was
 
 **Result: PASS, scoped to the approved synthetic UAT fixture; 11/11 selected fields match.** The authorized query returned one row for the existing Event/Registration pair. This is not a whole-database or restore test.
 
-The 11 fields compared were event ID, title, capacity, start, end, registration deadline, registration ID, registration status, registration timestamp, cancellation timestamp, and attendance count. The first ten comparisons matched; the timestamp's stored components and actual column type were then checked using the original baseline extraction expression and PostgreSQL text cast. The timestamp representation difference is supported as client display/serialization, not a data mutation.
+The comparison result is **PASS for the selected fixture: 11/11 fields**. These ten fields matched directly: Event ID, Event title, Capacity, Start time, End time, Registration deadline, Registration ID, Registration status, Cancellation timestamp, and Attendance count. `registeredAt` was verified separately through the authorized timestamp/type follow-up query described below, using the original baseline extraction expression, PostgreSQL text representation, and actual column type. The timestamp representation difference is supported as client display/serialization, not a data mutation.
 
 | Timestamp evidence | Exact preserved value |
 |---|---|
@@ -64,7 +64,7 @@ Date, time, and millisecond components match exactly. The database type has no t
 1. **11-field fixture comparison:** authorized `BEGIN TRANSACTION READ ONLY`; one SELECT restricted to the approved Event and Registration, including a correlated Attendance count; `ROLLBACK` was the final statement in the successful batch. One fixture row was returned.
 2. **Timestamp/type verification:** separately authorized new Cloud SQL Studio connection to project `cpe334-th-008`, instance `eventcheck-pg`, database `eventcheck`; exact approved `BEGIN TRANSACTION READ ONLY`, SELECT of the original `r."registeredAt" AS registration_timestamp` expression plus `::text` and `pg_typeof`, restricted by the same event and registration IDs; `ROLLBACK` was the final statement in the successful batch. One row was returned.
 
-Both batches completed successfully in Cloud SQL Studio with no error shown. Each included `ROLLBACK` in the same submitted batch. No additional production query was run. No business data, database schema, or GCP configuration was modified. Browser authentication was user-entered; no credential values were observed or saved.
+Both revision-19 batches completed successfully in Cloud SQL Studio with no error shown; each was explicitly authorized, fixture-scoped, read-only, and ended with `ROLLBACK` in the submitted batch. The historical revision-18 audit inspected owner-supplied database exports and did not independently execute the historical SQL queries. This current documentation correction performed no additional Production SQL, deployment, GCP operation, or business-data mutation. Browser authentication can create or invalidate Session records; no Event, Registration, Attendance, or User business data was changed by the documented verification. No credential values were observed or saved.
 
 ### CSV and export limitations
 
@@ -117,6 +117,6 @@ Remaining acceptance blockers and evidence gaps:
 
 ## Repository and merge safety
 
-At original preparation time, the report was kept outside the repository to avoid an in-progress Issue #100 merge and staged Issue #99 evidence. For this continuation, the requested workspace was verified as `/private/tmp/EventCheck-issue99-final-release-verification`, branch `docs/99-final-release-verification-addendum`, HEAD `7b6830ea93cfb741d1eaa66e09130494ea6d8455`. The prepared addendum's SHA-256 matched the supplied original before its trailing whitespace was removed. This documentation update changes only this addendum and `docs/sprints/sprint-3/issue-99-release-gate-audit.md`; it does not stage or commit either file.
+At original preparation time, the report was kept outside the repository to avoid an in-progress Issue #100 merge and staged Issue #99 evidence. For this continuation, the existing workspace was verified on branch `docs/99-final-release-verification-addendum` at HEAD `7b6830ea93cfb741d1eaa66e09130494ea6d8455`. The prepared addendum's SHA-256 matched the supplied original before its trailing whitespace was removed. This documentation update changes only this addendum and `docs/sprints/sprint-3/issue-99-release-gate-audit.md`; it does not stage or commit either file.
 
-No deployment, rollback, restore, backup creation, traffic change, migration, production query, or GCP resource change was performed during this documentation update.
+This documentation correction performed no additional Production SQL, deployment, GCP operation, or business-data mutation. The two earlier revision-19 fixture-scoped read-only SQL transactions are recorded above; no rollback, restore, backup creation, traffic change, or migration was performed as part of this documentation correction.
