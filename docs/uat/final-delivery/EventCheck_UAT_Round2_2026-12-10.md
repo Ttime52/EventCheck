@@ -2,9 +2,9 @@
 
 **Prepared by:** UAT team role, CPE334 Team 47 (Section 01). **Product under test:** EventCheck, https://eventcheck-4otxlp3nna-as.a.run.app/
 
-Requested by the EventCheck Product Team after round 1. Their message asked for the blocked parts only and gave a revised procedure for FD-10 (set the deadline through My Events → Event Settings). Round 1 (9 Dec 2026) results are in `EventCheck_Final_UAT_Report.md` and are unchanged; this file holds the new entries only.
+Requested by the EventCheck Product Team after round 1. Their message asked for the blocked parts only and gave a revised procedure for FD-10 (set the deadline through My Events → Event Settings). Round 1 (9 Dec 2026) observations are in `EventCheck_Final_UAT_Report.md`; its case classifications were later reconciled against the plan. This file holds the Round 2 observations.
 
-**Run token:** `FD05-1210B`. **Tester:** Noppawit Tanmanee (67070501082). **Browser and OS:** Google Chrome 158.0.8127.108, Windows 11 (10.0.26300). **Deployment:** same URL. Release still declared as `5bf38ce` / `eventcheck-00018-vmv`, still not verifiable (`/api/health` 404). **Method:** as in round 1 (tester signed in per role; same-origin `fetch` from the tab; no passwords or cookies recorded). Times below are taken from the server's HTTP `Date` header and shown in Thai time (ICT, UTC+7). **No server clock was changed.** Time windows were reached by creating events a few minutes in the future and waiting in real time.
+**Run token:** `FD05-1210B`. **Tester:** Noppawit Tanmanee. **Browser and OS:** Google Chrome 158.0.8127.108, Windows 11 (10.0.26300). **Deployment:** same URL. Release still declared as `5bf38ce` / `eventcheck-00018-vmv`, still not verifiable (`/api/health` 404). **Method:** as in round 1 (tester signed in per role; same-origin `fetch` from the tab; no passwords or cookies recorded). Times below are taken from the server's HTTP `Date` header and shown in Thai time (ICT, UTC+7). **No server clock was changed.** Time windows were reached by creating events a few minutes in the future and waiting in real time.
 
 ## 1. Fixtures
 
@@ -45,18 +45,18 @@ Request-format note (not a defect): a cancel request with no JSON body returns 4
 | Case | Round 1 | After round 2 |
 |---|---|---|
 | UAT-FD-09 | BLOCKED | PARTIAL: 15-min idle expiry PASS; 8-hour absolute and exact edge BLOCKED |
-| UAT-FD-10 | PARTIAL | PASS for edit, UI deadline setting, before-deadline and after-deadline; exact-deadline edge BLOCKED |
+| UAT-FD-10 | PARTIAL | PARTIAL: edit, UI deadline setting, before-deadline and after-deadline PASS; exact-deadline edge BLOCKED |
 | UAT-FD-12 | PARTIAL | PASS for other-user, after-start and checked-in; exact-start edge BLOCKED |
 | UAT-FD-13 | PARTIAL | PASS for denials, participant check-in rejected, first check-in, duplicate; exact window edges BLOCKED |
 | UAT-FD-14 | PASS (register/cancel), check-in part BLOCKED | PASS, including check-in transitions |
 
-Overall after both rounds: 15 cases, **0 failed, 0 new defects**. Every remaining BLOCKED item is an exact time-edge (or the 8-hour limit) that needs an owner-controlled server clock.
+Overall after both rounds, reconciled against the complete [FD-05 plan](README.md): **15 cases: 6 PASS, 9 PARTIAL, 0 FAIL, 0 wholly BLOCKED, 0 NOT RUN; 0 new defects reported**. UAT-01/02/06/07 and FD-11 lack observations required for a full PASS, in addition to the unresolved time-boundary substeps. See the [canonical ledger](execution-records.md). The Round 2 time-boundary limitations remain independent UAT gaps despite passing automated tests.
 
 **OBS-F3 update:** the deadline cannot be sent on create, but it can be set afterwards in Event Settings (FD-10a). Treated as by design; OBS-F3 is closed.
 
 ## 4. Evidence files
 
-Screenshots, in `EventCheck-UAT-screenshots/`. They show only the synthetic demo accounts; no passwords or cookies appear.
+The tester referenced screenshots in `EventCheck-UAT-screenshots/`, but that directory and the three files below are **not present in this repository**. Their contents and sanitization cannot be independently verified here. The written observations above are tester-reported; do not treat these filenames as accessible screenshot evidence until redacted derivatives are supplied and linked at stable paths. The same applies to Round 1's `screenshot-1796826873689-0.jpg`.
 
 - `R2_FD-10_deadline_after_refresh_2026-12-10.jpg`: E4 Event Settings after a reload, deadline 11:10.
 - `R2_FD-09_idle_expired_login_page_2026-12-10.jpg`: the login page after 16 min 32 s idle.

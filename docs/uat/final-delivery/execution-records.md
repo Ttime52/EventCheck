@@ -1,49 +1,49 @@
 # FD-05 independent execution and re-test records
 
-**Status:** No final-release independent execution record has been supplied. The historical Lab 6 run remains in [its original record](../../labs/lab-06/independent-uat-retest.md); it is not copied into these final-release outcomes. Planned procedures, roles and expected results are in the [plan](README.md).
+**Status:** The [Round 1](EventCheck_Final_UAT_Report.md) and [Round 2](EventCheck_UAT_Round2_2026-12-10.md) reports are reconciled here against the [15-case plan](README.md). These are tester-reported observations on the served URL. `PARTIAL` means at least one required assertion lacks an observation or time fixture.
 
 ## Release and tester handoff
 
-| Field | Final-release value |
+| Field | Reported value / verification limit |
 |---|---|
-| Deployment URL / environment | Pending FD-09 verification; do not assume historical Cloud Run URL is final |
-| Release SHA or tag | Pending |
-| Serving revision / image digest / observation time | Pending |
-| Independent tester identifier | Pending designation |
-| Browser name/version and operating system | Record for each execution context; pending |
-| Participant A/B and Organizer A/B account mapping | Pending private handoff; passwords excluded |
-| Synthetic run token and fixture IDs | Pending |
+| URL | `https://eventcheck-4otxlp3nna-as.a.run.app/` on 9–10 Dec 2026 |
+| Release SHA / revision | `5bf38cecb1af11fe3c9737bf1e158e4ce06c1129` / `eventcheck-00018-vmv`, declared by Product Team; live revision, digest and traffic unverified |
+| Tester | Team 47, Section 01; Round 2 names Noppawit Tanmanee |
+| Browser / OS | Round 2: Chrome 158.0.8127.108 / Windows 11; Round 1 browser version not recorded |
+| Accounts | Synthetic Organizer A/B and Participant A/B; credentials excluded |
+| Run tokens | Round 1 `FD05-1209A`; Round 2 `FD05-1210B` |
+| Screenshot evidence | Four referenced final UAT images are absent from this repository; no sanitized derivative is available to link. |
 
 ## Case execution ledger
 
-One row per actual execution. Append new rows for retests; never replace a failure. For every run record actual step observations, evidence path or screenshot ID, the relevant issue, and tested revision. `NEEDS RE-TEST` is a tracking state for a prior failure with an unverified fix, not a claim of a new execution.
+Round 1 occurred approximately 21:20–22:00 ICT on 9 Dec; Round 2 approximately 10:38–11:56 ICT on 10 Dec. Fixture IDs and individual response times are in the linked reports. A status covers the whole plan case, not one passing step.
 
-| UAT ID | Tester | Execution date/time ICT | Browser/version | Environment / URL | Release SHA / revision | User role | Preconditions / fixture IDs | Actual result | Status | Evidence | Defect reference |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| UAT-01 |  |  |  |  |  | Organizer A / Participant A |  |  | NOT RUN |  |  |
-| UAT-02 |  |  |  |  |  | Participant A |  |  | NOT RUN |  |  |
-| UAT-03 |  |  |  |  |  | Organizer A / Participants A,B |  |  | NOT RUN |  |  |
-| UAT-04 |  |  |  |  |  | Anonymous / Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-05 |  |  |  |  |  | Organizers A,B |  |  | NOT RUN |  |  |
-| UAT-06 |  |  |  |  |  | Organizer A |  |  | NOT RUN |  |  |
-| UAT-07 |  |  |  |  |  | Participant A / Organizer A |  |  | NOT RUN |  |  |
-| UAT-08 |  |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-FD-09 |  |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-FD-10 |  |  |  |  |  | Organizer / Participant |  |  | NOT RUN |  |  |
-| UAT-FD-11 |  |  |  |  |  | Participant / Organizer |  |  | NOT RUN |  |  |
-| UAT-FD-12 |  |  |  |  |  | Participants A,B |  |  | NOT RUN |  |  |
-| UAT-FD-13 |  |  |  |  |  | Organizers A,B / Participant |  |  | NOT RUN |  |  |
-| UAT-FD-14 |  |  |  |  |  | Organizer / Participant |  |  | NOT RUN |  |  |
-| UAT-FD-15 |  |  |  |  |  | Organizer / Participant / anonymous |  |  | NOT RUN |  |  |
+| UAT ID | Report and fixture | Observed result and missing assertion | Status |
+|---|---|---|---|
+| UAT-01 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E1/R1 | Creation, public detail, ACTIVE registration, owner list and public privacy reported. Participant personal list and logout between roles unrecorded. Capacity changed 3→4, so planned remaining 2 unobserved. | PARTIAL |
+| UAT-02 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E2 | Duplicate rejected, count unchanged. Refreshed personal and owner views retaining original ID/status unrecorded. | PARTIAL |
+| UAT-03 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E3 | Distinct identities, full rejection, one ACTIVE, zero remaining. | PASS |
+| UAT-04 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case) | Protected and Participant organizer operations denied; post-logout access rejected. | PASS |
+| UAT-05 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E1 | B's owner list and direct requests denied; A's data unchanged. Role contexts used successively. | PASS |
+| UAT-06 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case) | UI/API invalid cases rejected, stale time error cleared, no invalid Event. Corrected valid publication and refresh unrecorded. Screenshot absent. | PARTIAL |
+| UAT-07 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); R1 | ID/status survived login switches. Timestamp comparison and refreshed observations in both authorized views unrecorded. | PARTIAL |
+| UAT-08 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case) | Four identities/roles, invalid login and logout revocation reported. | PASS |
+| UAT-FD-09 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case), [R2 §2](EventCheck_UAT_Round2_2026-12-10.md#2-results) | Participant B rejected after 16m32s idle. Exact 15-minute and 8-hour cutoffs, including both role contexts, unobserved. | PARTIAL |
+| UAT-FD-10 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case), [R2 §2](EventCheck_UAT_Round2_2026-12-10.md#2-results); E4 | Capacity edit, saved UI deadline, before/after registration results. Exact deadline edge unobserved. | PARTIAL |
+| UAT-FD-11 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E2 | Cancel, repeat, capacity release and new ACTIVE ID. Refreshed personal and owner views confirming history unrecorded. | PARTIAL |
+| UAT-FD-12 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case), [R2 §2](EventCheck_UAT_Round2_2026-12-10.md#2-results); E5 | Other-user, after-start and checked-in denials with unchanged state. Exact start edge unobserved. | PARTIAL |
+| UAT-FD-13 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case), [R2 §2](EventCheck_UAT_Round2_2026-12-10.md#2-results); E5 | Owner check-in, duplicate, participant/non-owner/cancelled denials. Exact window edges and explicit original actor/timestamp comparison after duplicate unrecorded. | PARTIAL |
+| UAT-FD-14 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case), [R2 §2](EventCheck_UAT_Round2_2026-12-10.md#2-results); E2/E5 | Zero, registration/cancellation and check-in summaries; 2 ACTIVE, 1 checked in, 1 not checked in, 50.0% UI after duplicate. | PASS |
+| UAT-FD-15 | [R1 §5](EventCheck_Final_UAT_Report.md#5-results-by-case); E2 | Owner aggregate and non-owner/Participant/anonymous denials with no private disclosure. | PASS |
 
-For a completed row, include the [plan](README.md) case's stable requirements, preconditions, steps and expected result by reference; attach any deviations or exact values in the actual-result field. Do not fill a PASS without an observed outcome and evidence.
+**Totals:** 15 attempted; **6 PASS, 9 PARTIAL, 0 FAIL, 0 wholly BLOCKED, 0 NOT RUN**. Automated boundary tests in [CI run 48612747869](https://github.com/Ttime52/EventCheck/actions/runs/48612747869) support engineering verification but do not substitute for independent UAT observations.
 
 ## Independent defect re-test ledger
 
-| Defect ID | Original failing UAT ID and evidence | Fix PR / commit | Final deployed SHA / revision | Independent tester | Re-test date/time ICT | Expected result | Actual result / evidence | Final status | Targeted regression |
-|---|---|---|---|---|---|---|---|---|---|
-| OBS-03 / #65 | UAT-06; Lab 6 RED and E-01–E-03 | PR #68 / `6a8d10431161d5a92c749a7937f5afaa85099991` | Pending final release |  |  | Corrected validation state clears |  | NOT RUN on final release | Event publishing UAT-01/06 |
-| OBS-04 / #66 | UAT-01; Lab 6 RED and E-04–E-08 | PR #69 / `e734e950cc39fbd1f30d914a5e1ed569e1b9bc4a` | Pending final release |  |  | Singular/plural/full labels correct |  | NOT RUN on final release | Discovery/capacity UAT-01/03 |
-| OBS-07 / #67 | UAT-03; E-13, E-19–E-21 initial FAIL | PR #70 utility / `58634dc`; reported data correction separate | Pending final release |  |  | Distinct synthetic account identities, preserved records |  | NOT RUN on final release | UAT-03/05 identity and ownership |
+| Defect | Final-release tester observation | Status / limit |
+|---|---|---|
+| OBS-03 / #65 | R1 UAT-06: time error and `aria-invalid` cleared after correcting End Time; capacity zero remained rejected. | Targeted retest reported PASS; case PARTIAL; screenshot absent. |
+| OBS-04 / #66 | R1: “1 PLACE”, “FULL” and “3 PLACES” after reload. | Targeted retest reported PASS. |
+| OBS-07 / #67 | R1: four synthetic accounts resolved to distinct names and IDs. | Targeted retest reported PASS. |
 
-Lab 6 independently retested OBS-03/04 and OBS-07 on its historical release; those PASS results remain valid historical records. The rows here request fresh confirmation on the actual final release and do not reopen the historical result by themselves.
+Historical Lab 6 records remain separate. Formal final acceptance and deployment identity verification remain pending.
