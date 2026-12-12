@@ -456,7 +456,7 @@ run_step postgres-readiness wait_for_postgres_ready
 run_step postgres-startup-log docker --context "$DOCKER_CTX" compose --project-name "$PROJECT" --env-file "$ENV_FILE" --file compose.db-only.yaml logs --no-color --tail=100 postgres
 ```
 
-Set shell-only `DATABASE_URL` and `E2E_DATABASE_URL` to the generated synthetic local URL `postgresql://eventcheck:<run-password>@127.0.0.1:5433/eventcheck_test?schema=public`; set `NODE_ENV=test` and run only guarded setup commands. Do not print the environment or full process list with environment values.
+Set shell-only `DATABASE_URL` and `E2E_DATABASE_URL` using the run-scoped `P2B_DB_PASSWORD` generated above, targeting only `127.0.0.1:5433/eventcheck_test?schema=public`. Do not paste the resolved credential or full connection URL into documentation or evidence. Set `NODE_ENV=test` and run only guarded setup commands; do not print environment values or process lists that include them.
 
 ```sh
 export DATABASE_URL="postgresql://eventcheck:${P2B_DB_PASSWORD}@127.0.0.1:5433/eventcheck_test?schema=public"
@@ -512,7 +512,7 @@ Do not run `docker system prune`, broad volume/image deletion, `git clean`, or `
 
 ## Phase 2B decision gate
 
-The requestor authorized and completed the original preliminary run against candidate `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`, as recorded in [Phase 2B reproducibility evidence](phase-2b-reproducibility-evidence.md). The separate 2026-12-11 run against integrated staging candidate `7b6830ea93cfb741d1eaa66e09130494ea6d8455` is recorded in the linked candidate report. Neither run establishes broader team acceptance. These results do not close Issue #95 UAT acceptance, Issue #99 deployment/recovery, FD-08's 18 recorded gaps, F-08 contract acceptance, or Final Delivery DoD.
+The requestor authorized and completed the original preliminary run against candidate `aae0d695b3d9cb914d6f9e252eb70d52095bebf0`, as recorded in [Phase 2B reproducibility evidence](phase-2b-reproducibility-evidence.md). The separate 2026-12-11 run against integrated staging candidate `7b6830ea93cfb741d1eaa66e09130494ea6d8455` is recorded in the linked candidate report. Neither reproducibility run itself establishes UAT or broader team acceptance. Team 47's later conditional UAT decision is separately recorded for `c6c86bb` / `eventcheck-00019-tfk`; these reproducibility results do not close Issue #99 deployment/recovery, FD-08's 18 recorded gaps, F-08 contract acceptance, or Final Delivery DoD.
 
 ## Original Phase 2B execution outcome — `aae0` candidate, 2026-12-10
 

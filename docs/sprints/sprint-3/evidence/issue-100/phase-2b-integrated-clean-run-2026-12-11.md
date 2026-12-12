@@ -112,7 +112,7 @@ Raw logs and the manifest remain outside the repository in a run-scoped local te
 
 ## Limitations and disposition
 
-This run establishes clean local reproducibility only for integrated staging commit `7b6830…`. It does not make that staging tree the final release candidate, prove that production serves it, satisfy independent UAT acceptance, close unresolved FD-08 assertions, accept Draft F-08 v0.8, disposition dependency/image security risk, verify a restore or rollback, or establish final Product DoD. This scoped verification is not final deployed-product acceptance.
+This run establishes clean local reproducibility only for integrated staging commit `7b6830…`. It does not make that staging tree the final release candidate, prove that production serves it, or itself constitute independent UAT. A later Team 47 decision records **ACCEPT WITH CONDITIONS** for `c6c86bb` / `eventcheck-00019-tfk` only (11 PASS / 4 PARTIAL / 0 FAIL); see the [Round 3 acceptance record](../../../../uat/final-delivery/round-3-acceptance-decision.md). This run also does not close unresolved FD-08 assertions, accept Draft F-08 v0.8, disposition dependency/image security risk, verify a restore or rollback, or establish final Product DoD. It remains scoped reproducibility evidence, not final deployed-product acceptance.
 
 ### Evidence limitations
 
@@ -122,4 +122,4 @@ This run establishes clean local reproducibility only for integrated staging com
 - The local image inspection resolved package presence only. It did not record installed versions for packages found in the image. Candidate lockfile versions above are not claimed as independently inspected image versions.
 - The external Artifact Registry and Cloud Run images were not inspected. The audit and image observations do not demonstrate exploitability, deployed-image contents, risk acceptance, or release approval. Security disposition remains pending a team/release-owner decision.
 
-The successful integrated staging verification remains scoped to `7b6830…`. Final deployment, independent UAT, recovery/rollback, security disposition, and team sign-off remain open.
+The successful integrated staging verification remains scoped to `7b6830…`. Production deployment evidence is recorded separately; Team 47's later conditional UAT acceptance is scoped to revision 19. Recovery/rollback, security disposition, and final Product DoD/team sign-off remain open.
