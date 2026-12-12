@@ -1,6 +1,8 @@
 # FD-05 final UAT package — gap analysis and execution plan
 
-**Prepared:** 5 December 2026 (Asia/Bangkok). **Current status:** Round 1 and 2 attempted; 6 PASS, 9 PARTIAL; formal acceptance pending. **Repository planning baseline:** `926056810f21d3261244d041da9e71684d8b0ac9` on `qa/fd-05-final-uat-defect-retest`. This is not a deployed release SHA.
+**Current Sprint 3 QA status:** [Round 3 reconciliation and independent re-test](round-3-final-qa.md) records **ACCEPT WITH CONDITIONS** from Jakkaphat Chalermphanaphan (CPE334 Team 47), 12 Dec 2026 at 15:04 ICT, for `c6c86bb` / `eventcheck-00019-tfk`: **11 PASS, 4 PARTIAL, 0 FAIL, 0 defects**. Exact time edges are accepted through [CI run 48743298053](https://github.com/Ttime52/EventCheck/actions/runs/48743298053); FD-09/10/12/13 remain PARTIAL. No further Production retest is needed for this release. A new deployment requires regression and retest. Restart persistence was not tested live; browser coverage is desktop Chrome on macOS and scripted Chromium on Linux. Synthetic test data remains in place. The Round 1/2 counts below are historical.
+
+**Prepared:** 5 December 2026 (Asia/Bangkok). **Historical Round 1/2 status:** 6 PASS, 9 PARTIAL; acceptance was pending at that point. **Repository planning baseline:** `926056810f21d3261244d041da9e71684d8b0ac9` on `qa/fd-05-final-uat-defect-retest`. This is not a deployed release SHA.
 
 ## Evidence hierarchy and gaps
 
@@ -32,7 +34,7 @@ The original `UAT-01`–`UAT-08` rows in [Sprint 1 execution template](../sprint
 
 ## Final case inventory and instructions
 
-The final cases were attempted in Round 1 and Round 2. The [reconciled execution records](execution-records.md) show **6 PASS, 9 PARTIAL**, with formal acceptance pending. Preserve `UAT-01`–`UAT-08`; new IDs start at `UAT-FD-09`. Each row is a scenario with concrete steps and expected results. A case passes only when all its stated checks are observed. If a precondition is missing at execution, use `BLOCKED` with the reason. Use a distinct browser profile or private window per role, never share session cookies, and use only owner-approved synthetic accounts and data. Capture screenshots with sensitive fields hidden. Do not reset shared data or run destructive cleanup.
+The final cases were attempted in Round 1 and Round 2. The [reconciled execution records](execution-records.md) show the historical **6 PASS, 9 PARTIAL** result, before the Round 3 decision above. Preserve `UAT-01`–`UAT-08`; new IDs start at `UAT-FD-09`. Each row is a scenario with concrete steps and expected results. A case passes only when all its stated checks are observed. If a precondition is missing at execution, use `BLOCKED` with the reason. Use a distinct browser profile or private window per role, never share session cookies, and use only owner-approved synthetic accounts and data. Capture screenshots with sensitive fields hidden. Do not reset shared data or run destructive cleanup.
 
 Create a unique `FD05-<run-token>` prefix for titles. For ordinary event cases use generic description `Synthetic UAT event`, location `CPE Test Hall A`, capacity 2 or as stated, and a future 09:00–11:00 Asia/Bangkok event at least seven days away. Boundary cases need owner-controlled event times and server clock; never alter production time or data. Record created IDs for later reconciliation. Obtain credentials through the private course handoff.
 
@@ -64,6 +66,6 @@ The [independent tester handoff](tester-handoff.md) gives authorized API paths, 
 2. Environment owner confirms synthetic account identifiers/roles, isolated contexts and safe boundary fixtures through private handoff. Do not place passwords or tokens in this repository.
 3. Designated independent tester executes cases and returns timestamped per-case actual results and evidence references. Use `FAIL` for observed mismatch, `BLOCKED` for unavailable precondition, `NOT RUN` for untouched cases.
 4. QA logs each confirmed defect with original failure evidence, issue/owner and fix SHA; after deployment of that fix, the independent tester appends a separate retest row and targeted regression results.
-5. Authorized stakeholders record final acceptance only after reviewing the report. Until then, the [acceptance report](acceptance-report.md) is pending.
+5. The Team 47 tester's 12 Dec decision and its conditions are recorded in the [acceptance report](acceptance-report.md). A later deployment requires a new regression run and retest before this decision can be carried forward.
 
-**FD-08:** rerun automated regression on exact release. **FD-09:** deployment identity, synthetic account handoff, persistence/restart. **FD-10:** carry unresolved limitations, F-08 review and release DoD. No production code changes or direct data writes are part of this QA package.
+**Current Round 3 disposition:** FD-08 exact-release `ci / test-and-docker` succeeded on `c6c86bb` per run 48743298053. FD-09 retains the untested live restart-persistence limit and the reported deploy-workflow identity evidence. FD-10 carries those limitations into the release record. No additional Production retest is required for this release; regression and retest are required after a new deployment. No production code changes or direct data writes are part of this QA package.

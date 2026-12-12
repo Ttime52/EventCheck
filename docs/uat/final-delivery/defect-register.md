@@ -1,5 +1,7 @@
 # FD-05 defect and finding register
 
+**Round 3 update:** The [Sprint 3 reconciliation](round-3-final-qa.md) reports **zero new application defects** and a PASS for UAT-06 / targeted OBS-03 on `c6c86bb`. Jakkaphat Chalermphanaphan (Team 47) recorded **ACCEPT WITH CONDITIONS** on 12 Dec 2026 at 15:04 ICT. This decision does not by itself close historical issues; FD-09/10/12/13 remain PARTIAL, and OBS-R3-01–06 remain observations pending owner classification.
+
 The [Sprint 1 triage register](../sprint-1/defect-triage.md) preserves full historical OBS-01–OBS-07 evidence. Severity below uses FD-05 Critical/High/Medium/Low categories; the Lab 6 term “Minor” maps to **Low** here without altering historical triage. Tracker state is not freshly verified because GitHub API access was unavailable. A merged PR alone never closes the final-release re-test gate.
 
 | Defect ID / class | Description; expected versus actual; reproduction | Severity | Feature / requirement | Issue / owner | Historical fix / evidence | Final-release status / re-test |
