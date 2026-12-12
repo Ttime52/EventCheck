@@ -194,7 +194,7 @@ The optional `E2E_ORGANIZER_LOGIN`, `E2E_PARTICIPANT_LOGIN`, `E2E_ORGANIZER_PASS
 - F-05–F-07 add capacity/deadline changes, cancellation/history, and Organizer check-in/attendance in Sprint 2.
 - F-08 adds Organizer registration/attendance summaries in Sprint 3. Its contract remains Draft; implementation progress and scoped test results do not establish whole-feature acceptance.
 
-The [Feature Inventory](docs/features.md), feature contracts, and [Sprint 3 remaining-work record](docs/sprints/sprint-3/remaining-work.md) are authoritative for current scope and status. Final release, independent UAT acceptance, recovery, residual security disposition, and Final Delivery DoD remain separate gates; this README does not declare the product release-ready.
+The [Feature Inventory](docs/features.md), feature contracts, and [Sprint 3 remaining-work record](docs/sprints/sprint-3/remaining-work.md) are authoritative for current scope and status. Team 47's independent UAT is conditionally accepted for source `c6c86bb` / revision `eventcheck-00019-tfk` (11 PASS, 4 PARTIAL, 0 FAIL); this does not resolve the separate Issue #99 recovery/security gates or the Issue #100 Final Product DoD. A new deployment requires regression and affected-journey retesting. This README does not declare the product release-ready.
 
 ## Troubleshooting
 
