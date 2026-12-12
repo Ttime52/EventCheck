@@ -1,8 +1,10 @@
 # FD-05 final UAT and acceptance report
 
-**Report status:** Round 1 and Round 2 independent tester observations reconciled; **formal acceptance pending**. The [plan](README.md), [execution ledger](execution-records.md), [Round 1 report](EventCheck_Final_UAT_Report.md), [Round 2 report](EventCheck_UAT_Round2_2026-12-10.md) and [defect register](defect-register.md) provide the trace. Historical Lab 6 acceptance applied to an older release only.
+**Current decision:** **ACCEPT WITH CONDITIONS**, [recorded by Jakkaphat Chalermphanaphan](round-3-acceptance-decision.md) (CPE334 Team 47) on 12 Dec 2026 at 15:04 ICT for `c6c86bb` / `eventcheck-00019-tfk`. The [Round 3 reconciliation](round-3-final-qa.md) records **11 PASS, 4 PARTIAL, 0 FAIL, 0 new confirmed defects this round**. FD-09/10/12/13 remain PARTIAL in the live record; their exact time edges are accepted through [CI run 48743298053](https://github.com/Ttime52/EventCheck/actions/runs/48743298053), job `ci / test-and-docker`, on the same commit. Installed Google Chrome on macOS and scripted Chromium on Linux were tested. Restart persistence was not tested live. No further Production retest is needed for this release; a new deployment requires a regression run and retest. Synthetic test data is intentionally retained. The Round 1/2 summary below is historical.
 
-## Final-release execution summary
+**Historical Round 1/2 status:** Independent tester observations reconciled; acceptance was pending after those rounds. The [plan](README.md), [execution ledger](execution-records.md), [Round 1 report](EventCheck_Final_UAT_Report.md), [Round 2 report](EventCheck_UAT_Round2_2026-12-10.md) and [defect register](defect-register.md) provide the trace. Historical Lab 6 acceptance applied to an older release only.
+
+## Historical Round 1/2 execution summary
 
 | Metric | Count |
 |---|---:|
@@ -17,7 +19,7 @@
 
 The six full passes are UAT-03/04/05/08 and UAT-FD-14/15. UAT-01/02/06/07 and FD-11 lack observations required by the complete plan. FD-09/10/12/13 retain independent time-boundary gaps; FD-13 also lacks an explicit comparison of the original attendance actor and timestamp after duplicate. See the ledger for each missing assertion. A PARTIAL case is not counted as an acceptance PASS.
 
-## Evidence and verification limits
+## Historical Round 1/2 evidence and verification limits
 
 | Area | Current evidence-based status |
 |---|---|
@@ -26,9 +28,9 @@ The six full passes are UAT-03/04/05/08 and UAT-FD-14/15. UAT-01/02/06/07 and FD
 | Independent time edges | Exact 15-minute idle, 8-hour absolute, deadline, cancellation start and check-in window edges remain unobserved by the testers. The successful automated clock and PostgreSQL tests do not turn those UAT substeps into PASS. |
 | Screenshots | Four images are linked from the [execution ledger](execution-records.md) and the source reports. Visual inspection found synthetic demo data, no visible credentials, cookies, student number or unrelated records; JPEG EXIF fields are empty. Each image supports only its displayed UI state. |
 | Defect retests | OBS-03/04/07 targeted outcomes were reported PASS on the served URL. OBS-03's full UAT-06 case remains PARTIAL; its linked screenshot supports the capacity rejection UI only. |
-| Acceptance authority | No completed tester/stakeholder final decision or sign-off has been supplied. |
+| Acceptance authority at Round 1/2 | No completed tester/stakeholder decision had been supplied at that point; the later Team 47 decision is recorded above. |
 
-## Requirement-to-UAT traceability
+## Historical Round 1/2 requirement-to-UAT traceability
 
 | Requirement area | Cases | Actual result |
 |---|---|---|
@@ -42,4 +44,4 @@ The six full passes are UAT-03/04/05/08 and UAT-FD-14/15. UAT-01/02/06/07 and FD
 
 ## Decision and remaining confirmation
 
-**Current final acceptance: pending.** The independent testers should confirm or amend the reconciled statuses and missing observations, verify the deployment identity scope, then record a final decision. The Product Team's historical deployment mapping and returned request-log revision labels are recorded above; individual request attribution and the remaining release gates stay open. No product release, merge approval or stakeholder acceptance is inferred from this report.
+**Round 1/2 acceptance was pending at that time.** The later Team 47 decision is **ACCEPT WITH CONDITIONS** for `c6c86bb` / `eventcheck-00019-tfk` only, as recorded above and in the [Round 3 reconciliation](round-3-final-qa.md). The four PARTIAL statuses and the untested live restart remain explicit. No acceptance of a later deployment is inferred.
