@@ -4,7 +4,7 @@
 
 ## Decision received after the Round 3 report
 
-Jakkaphat Chalermphanaphan (CPE334 Team 47) reported the final decision on **12 Dec 2026, 15:04 ICT**: **ACCEPT WITH CONDITIONS**. The result remains **11 PASS, 4 PARTIAL, 0 FAIL, 0 defects**. The tester confirmed the release in installed Google Chrome on macOS; the scripted Round 3 execution below used headless Chromium on Linux. No mobile browser or other browser family is covered.
+Jakkaphat Chalermphanaphan (CPE334 Team 47) reported the final decision on **12 Dec 2026, 15:04 ICT**: **ACCEPT WITH CONDITIONS**. The result remains **11 PASS, 4 PARTIAL, 0 FAIL, 0 new confirmed defects this round**. The tester confirmed the release in installed Google Chrome on macOS; the scripted Round 3 execution below used headless Chromium on Linux. No mobile browser or other browser family is covered.
 
 | Condition | Accepted disposition |
 |---|---|
@@ -15,7 +15,7 @@ Jakkaphat Chalermphanaphan (CPE334 Team 47) reported the final decision on **12 
 | Production retest | None needed for this release; retest after a new deployment. |
 | Test data | Synthetic records with titles beginning `FD05-1212M` or `FD05-1211C` are intentionally retained. Testers have no database access or delete function, and the test rules require leaving records in place. |
 
-The [decision record](round-3-acceptance-decision.md) preserves the 12 Dec 2026 tester message forwarded by the user. The local Round 3 report copy predates the decision and retains its blank decision form as a historical execution artifact; the message also references an updated remote report section 12.1. Its relative screenshot paths use the source package's `screenshots/` directory; the repository mirror is under [`screenshot/round-3/`](screenshot/round-3/). The remote report and granular CI job logs were not independently fetched in this review.
+The [decision record](round-3-acceptance-decision.md) preserves the 12 Dec 2026 tester message forwarded by the user. The local Round 3 report copy predates the decision and retains its blank decision form as a historical execution artifact; the message also references an updated remote report section 12.1. Its 21 screenshot links now point to the committed [`screenshot/round-3/`](screenshot/round-3/) files. The remote report and granular CI job logs were not independently fetched in this review.
 
 ## Run provenance and summary
 
@@ -71,7 +71,7 @@ The Team 47 tester accepted the automated exact-edge evidence as a condition on 
 
 ## Evidence index and defect control
 
-The user reported 25 R2 objects under `eventcheck-uat/`: one report, three logs and 21 screenshots. The attached ZIP independently lists all 21 screenshot filenames. The repository now contains an unchanged [local report copy](EventCheck_UAT_Round3_2026-12-11.md), [local run log](run.log.txt), and [21 local screenshots](screenshot/round-3/). SHA-256 hashes of the local report and run log match the attached files. Remote availability and the other two log contents could not be fetched from this environment.
+The user reported 25 R2 objects under `eventcheck-uat/`: one report, three logs and 21 screenshots. The attached ZIP independently lists all 21 screenshot filenames. The repository contains a [local report copy](EventCheck_UAT_Round3_2026-12-11.md) with its screenshot references adjusted for the repository layout, [local run log](run.log.txt), and [21 local screenshots](screenshot/round-3/). The previously recorded source hash no longer applies to the path-adjusted report; the run log was not changed by this correction. Remote availability and the other two log contents could not be fetched from this environment.
 
 | Evidence | Link | Scope |
 |---|---|---|

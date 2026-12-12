@@ -1,8 +1,8 @@
 # FD-05 independent execution and re-test records
 
-**Round 3 update:** See [Sprint 3 Round 3 reconciliation](round-3-final-qa.md) for the later **11 PASS / 4 PARTIAL / 0 FAIL / 0 defects** result and Team 47's **ACCEPT WITH CONDITIONS** decision on 12 Dec 2026 at 15:04 ICT. FD-09/10/12/13 remain PARTIAL; exact edges are accepted through CI on `c6c86bb`. The Round 1/2 ledger below remains the historical record.
+**Current Round 3 decision:** See the [Round 3 reconciliation](round-3-final-qa.md) and [tester decision record](round-3-acceptance-decision.md) for **11 PASS / 4 PARTIAL / 0 FAIL / 0 new confirmed defects this round** and Team 47's **ACCEPT WITH CONDITIONS** decision on 12 Dec 2026 at 15:04 ICT for `c6c86bb` / `eventcheck-00019-tfk`. FD-09/10/12/13 remain PARTIAL; exact edges are accepted through CI on that release. The Round 1/2 ledger below is historical.
 
-**Status:** The [Round 1](EventCheck_Final_UAT_Report.md) and [Round 2](EventCheck_UAT_Round2_2026-12-10.md) reports are reconciled here against the [15-case plan](README.md). These are tester-reported observations on the served URL. `PARTIAL` means at least one required assertion lacks an observation or time fixture.
+**Historical Round 1/2 ledger status:** The [Round 1](EventCheck_Final_UAT_Report.md) and [Round 2](EventCheck_UAT_Round2_2026-12-10.md) reports are reconciled here against the [15-case plan](README.md). These are tester-reported observations on the served URL. `PARTIAL` means at least one required assertion lacks an observation or time fixture. The current Round 3 decision is stated above.
 
 ## Release and tester handoff
 
@@ -48,4 +48,4 @@ Round 1 occurred approximately 21:20–22:00 ICT on 9 Dec; Round 2 approximately
 | OBS-04 / #66 | R1: “1 PLACE”, “FULL” and “3 PLACES” after reload. | Targeted retest reported PASS. |
 | OBS-07 / #67 | R1: four synthetic accounts resolved to distinct names and IDs. | Targeted retest reported PASS. |
 
-Historical Lab 6 records remain separate. Formal final acceptance and deployment identity verification remain pending.
+Historical Lab 6 and Round 1/2 records remain separate. At the time of this Round 1/2 ledger, formal acceptance and deployment identity verification were pending; the later Round 3 decision is **ACCEPT WITH CONDITIONS** for `c6c86bb` / `eventcheck-00019-tfk` only. The four exact-time cases remain PARTIAL, and the release identity and restart limits are documented in the [Round 3 reconciliation](round-3-final-qa.md).
